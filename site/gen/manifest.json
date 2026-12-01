@@ -1,0 +1,394 @@
+{
+ "openride": {
+  "commit": "273ee81b3dcb3881317a7eba527755fab3cd6e92",
+  "date": "2026-12-01T18:06:09+08:00",
+  "branch": "integrate"
+ },
+ "generated": "2026-12-01T10:57:57.395Z",
+ "screens": {
+  "240x320": [
+   {
+    "file": "gen/screens/240x320/01-boot.png",
+    "name": "01-boot",
+    "title": "开机"
+   },
+   {
+    "file": "gen/screens/240x320/02-data-4.png",
+    "name": "02-data-4",
+    "title": "数据页 4 格"
+   },
+   {
+    "file": "gen/screens/240x320/03-data-8-day.png",
+    "name": "03-data-8-day",
+    "title": "数据页 8 格（白天）"
+   },
+   {
+    "file": "gen/screens/240x320/04-data-8-night.png",
+    "name": "04-data-8-night",
+    "title": "数据页 8 格（夜间）"
+   },
+   {
+    "file": "gen/screens/240x320/05-map-gaode.png",
+    "name": "05-map-gaode",
+    "title": "地图页·高德栅格"
+   },
+   {
+    "file": "gen/screens/240x320/06-map-fallback.png",
+    "name": "06-map-fallback",
+    "title": "地图页·降级（手机断开）"
+   },
+   {
+    "file": "gen/screens/240x320/07-map-osm-night.png",
+    "name": "07-map-osm-night",
+    "title": "地图页·OSM 矢量（夜间）"
+   },
+   {
+    "file": "gen/screens/240x320/08-turn-card.png",
+    "name": "08-turn-card",
+    "title": "转向卡片"
+   },
+   {
+    "file": "gen/screens/240x320/09-offroute.png",
+    "name": "09-offroute",
+    "title": "偏航提示"
+   },
+   {
+    "file": "gen/screens/240x320/10-climb.png",
+    "name": "10-climb",
+    "title": "爬坡页"
+   },
+   {
+    "file": "gen/screens/240x320/11-laps.png",
+    "name": "11-laps",
+    "title": "圈数页"
+   },
+   {
+    "file": "gen/screens/240x320/12-sensors.png",
+    "name": "12-sensors",
+    "title": "传感器页"
+   },
+   {
+    "file": "gen/screens/240x320/13-settings.png",
+    "name": "13-settings",
+    "title": "设置"
+   },
+   {
+    "file": "gen/screens/240x320/14-usb.png",
+    "name": "14-usb",
+    "title": "U 盘模式"
+   },
+   {
+    "file": "gen/screens/240x320/15-low-battery.png",
+    "name": "15-low-battery",
+    "title": "低电量"
+   },
+   {
+    "file": "gen/screens/240x320/16-alert-plugin.png",
+    "name": "16-alert-plugin",
+    "title": "插件提醒"
+   },
+   {
+    "file": "gen/screens/240x320/17-paused.png",
+    "name": "17-paused",
+    "title": "暂停"
+   },
+   {
+    "file": "gen/screens/240x320/18-end-ride.png",
+    "name": "18-end-ride",
+    "title": "骑行摘要"
+   },
+   {
+    "file": "gen/screens/240x320/20-data-6.png",
+    "name": "20-data-6",
+    "title": "数据页·6 格"
+   },
+   {
+    "file": "gen/screens/240x320/21-menu.png",
+    "name": "21-menu",
+    "title": "菜单"
+   },
+   {
+    "file": "gen/screens/240x320/22-battery-3.png",
+    "name": "22-battery-3",
+    "title": "电量 3%"
+   },
+   {
+    "file": "gen/screens/240x320/23-storage-stopped.png",
+    "name": "23-storage-stopped",
+    "title": "存储写满，记录已停止"
+   },
+   {
+    "file": "gen/screens/240x320/24-map-osm-day.png",
+    "name": "24-map-osm-day",
+    "title": "地图·OSM 矢量（白天）"
+   },
+   {
+    "file": "gen/screens/240x320/30-light-power-z4.png",
+    "name": "30-light-power-z4",
+    "title": "光边·功率区间 Z4"
+   },
+   {
+    "file": "gen/screens/240x320/31-light-turn-left.png",
+    "name": "31-light-turn-left",
+    "title": "光边·左转"
+   },
+   {
+    "file": "gen/screens/240x320/32-light-shift-up.png",
+    "name": "32-light-shift-up",
+    "title": "光边·建议换重档"
+   },
+   {
+    "file": "gen/screens/240x320/33-light-radar-fast.png",
+    "name": "33-light-radar-fast",
+    "title": "光边·来车快速接近"
+   },
+   {
+    "file": "gen/screens/240x320/34-light-night.png",
+    "name": "34-light-night",
+    "title": "光边·夜间"
+   },
+   {
+    "file": "gen/screens/240x320/replay-030s-data.png",
+    "name": "replay-030s-data",
+    "title": "回放·30 秒"
+   },
+   {
+    "file": "gen/screens/240x320/replay-120s-light.png",
+    "name": "replay-120s-light",
+    "title": "回放·光边"
+   },
+   {
+    "file": "gen/screens/240x320/replay-120s-map.png",
+    "name": "replay-120s-map",
+    "title": "回放·地图"
+   },
+   {
+    "file": "gen/screens/240x320/replay-end-laps.png",
+    "name": "replay-end-laps",
+    "title": "回放·圈数"
+   },
+   {
+    "file": "gen/screens/240x320/replay-offroute.png",
+    "name": "replay-offroute",
+    "title": "回放·偏航"
+   },
+   {
+    "file": "gen/screens/240x320/replay-radar-fast-light.png",
+    "name": "replay-radar-fast-light",
+    "title": "replay-radar-fast-light"
+   },
+   {
+    "file": "gen/screens/240x320/replay-radar-fast.png",
+    "name": "replay-radar-fast",
+    "title": "回放·来车快速接近"
+   },
+   {
+    "file": "gen/screens/240x320/replay-radar-near-light.png",
+    "name": "replay-radar-near-light",
+    "title": "replay-radar-near-light"
+   },
+   {
+    "file": "gen/screens/240x320/replay-radar-near.png",
+    "name": "replay-radar-near",
+    "title": "回放·来车接近"
+   },
+   {
+    "file": "gen/screens/240x320/replay-shift-easier-light.png",
+    "name": "replay-shift-easier-light",
+    "title": "replay-shift-easier-light"
+   },
+   {
+    "file": "gen/screens/240x320/replay-shift-harder-light.png",
+    "name": "replay-shift-harder-light",
+    "title": "replay-shift-harder-light"
+   },
+   {
+    "file": "gen/screens/240x320/replay-tunnel-dr.png",
+    "name": "replay-tunnel-dr",
+    "title": "隧道·航位推算"
+   },
+   {
+    "file": "gen/screens/240x320/replay-tunnel-rejoined.png",
+    "name": "replay-tunnel-rejoined",
+    "title": "隧道·出口重新定位"
+   }
+  ],
+  "320x480": [
+   {
+    "file": "gen/screens/320x480/01-boot.png",
+    "name": "01-boot",
+    "title": "开机"
+   },
+   {
+    "file": "gen/screens/320x480/02-data-4.png",
+    "name": "02-data-4",
+    "title": "数据页 4 格"
+   },
+   {
+    "file": "gen/screens/320x480/03-data-8-day.png",
+    "name": "03-data-8-day",
+    "title": "数据页 8 格（白天）"
+   },
+   {
+    "file": "gen/screens/320x480/04-data-8-night.png",
+    "name": "04-data-8-night",
+    "title": "数据页 8 格（夜间）"
+   },
+   {
+    "file": "gen/screens/320x480/05-map-gaode.png",
+    "name": "05-map-gaode",
+    "title": "地图页·高德栅格"
+   },
+   {
+    "file": "gen/screens/320x480/06-map-fallback.png",
+    "name": "06-map-fallback",
+    "title": "地图页·降级（手机断开）"
+   },
+   {
+    "file": "gen/screens/320x480/07-map-osm-night.png",
+    "name": "07-map-osm-night",
+    "title": "地图页·OSM 矢量（夜间）"
+   },
+   {
+    "file": "gen/screens/320x480/08-turn-card.png",
+    "name": "08-turn-card",
+    "title": "转向卡片"
+   },
+   {
+    "file": "gen/screens/320x480/09-offroute.png",
+    "name": "09-offroute",
+    "title": "偏航提示"
+   },
+   {
+    "file": "gen/screens/320x480/10-climb.png",
+    "name": "10-climb",
+    "title": "爬坡页"
+   },
+   {
+    "file": "gen/screens/320x480/11-laps.png",
+    "name": "11-laps",
+    "title": "圈数页"
+   },
+   {
+    "file": "gen/screens/320x480/12-sensors.png",
+    "name": "12-sensors",
+    "title": "传感器页"
+   },
+   {
+    "file": "gen/screens/320x480/13-settings.png",
+    "name": "13-settings",
+    "title": "设置"
+   },
+   {
+    "file": "gen/screens/320x480/14-usb.png",
+    "name": "14-usb",
+    "title": "U 盘模式"
+   },
+   {
+    "file": "gen/screens/320x480/15-low-battery.png",
+    "name": "15-low-battery",
+    "title": "低电量"
+   },
+   {
+    "file": "gen/screens/320x480/16-alert-plugin.png",
+    "name": "16-alert-plugin",
+    "title": "插件提醒"
+   },
+   {
+    "file": "gen/screens/320x480/17-paused.png",
+    "name": "17-paused",
+    "title": "暂停"
+   },
+   {
+    "file": "gen/screens/320x480/18-end-ride.png",
+    "name": "18-end-ride",
+    "title": "骑行摘要"
+   },
+   {
+    "file": "gen/screens/320x480/20-data-6.png",
+    "name": "20-data-6",
+    "title": "数据页·6 格"
+   },
+   {
+    "file": "gen/screens/320x480/21-menu.png",
+    "name": "21-menu",
+    "title": "菜单"
+   },
+   {
+    "file": "gen/screens/320x480/22-battery-3.png",
+    "name": "22-battery-3",
+    "title": "电量 3%"
+   },
+   {
+    "file": "gen/screens/320x480/23-storage-stopped.png",
+    "name": "23-storage-stopped",
+    "title": "存储写满，记录已停止"
+   },
+   {
+    "file": "gen/screens/320x480/24-map-osm-day.png",
+    "name": "24-map-osm-day",
+    "title": "地图·OSM 矢量（白天）"
+   },
+   {
+    "file": "gen/screens/320x480/replay-030s-data.png",
+    "name": "replay-030s-data",
+    "title": "回放·30 秒"
+   },
+   {
+    "file": "gen/screens/320x480/replay-120s-map.png",
+    "name": "replay-120s-map",
+    "title": "回放·地图"
+   },
+   {
+    "file": "gen/screens/320x480/replay-end-laps.png",
+    "name": "replay-end-laps",
+    "title": "回放·圈数"
+   },
+   {
+    "file": "gen/screens/320x480/replay-offroute.png",
+    "name": "replay-offroute",
+    "title": "回放·偏航"
+   },
+   {
+    "file": "gen/screens/320x480/replay-radar-fast.png",
+    "name": "replay-radar-fast",
+    "title": "回放·来车快速接近"
+   },
+   {
+    "file": "gen/screens/320x480/replay-radar-near.png",
+    "name": "replay-radar-near",
+    "title": "回放·来车接近"
+   },
+   {
+    "file": "gen/screens/320x480/replay-tunnel-dr.png",
+    "name": "replay-tunnel-dr",
+    "title": "隧道·航位推算"
+   },
+   {
+    "file": "gen/screens/320x480/replay-tunnel-rejoined.png",
+    "name": "replay-tunnel-rejoined",
+    "title": "隧道·出口重新定位"
+   }
+  ]
+ },
+ "app": [
+  {
+   "file": "gen/app/01-settings.png",
+   "title": "码表设置（未连接）"
+  },
+  {
+   "file": "gen/app/02-settings-demo.png",
+   "title": "码表设置（连着演示码表）"
+  },
+  {
+   "file": "gen/app/03-record.png",
+   "title": "录骑行数据"
+  }
+ ],
+ "has": {
+  "wasm": true,
+  "board": true,
+  "ibom": true,
+  "app": true
+ }
+}
