@@ -304,6 +304,8 @@ async function pickModel(m, b) {
   $('#model-views').hidden = $('#model-explode').hidden = !m.shell;
   $('#model-ibom').hidden = !m.glb.includes('mainboard');
   const { Device3D, GlbView } = await three;
+  const stage = $('#model-stage');
+  if (!RM) animate(stage, { opacity: 0.35, scale: 0.97 }, { duration: 0.15 });   // dip while the next model loads
   if (m.shell) {
     mv.shell ||= new Device3D(Object.assign($('#model-stage').appendChild(document.createElement('div')), { className: 'mview' }), { interactive: true });
     await mv.shell.load(m.glb);
@@ -316,6 +318,7 @@ async function pickModel(m, b) {
   mv.shell && (mv.shell.el.hidden = !m.shell);
   mv.board && (mv.board.el.hidden = !!m.shell);
   (m.shell ? mv.shell : mv.board).resize();
+  if (!RM) animate(stage, { opacity: 1, scale: 1 }, { type: 'spring', stiffness: 320, damping: 26 });   // and settle in
 }
 MODELS.forEach((m, i) => {
   const b = document.createElement('button');
