@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O3 昼夜一程</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E1114;--fg:#F2F4F6;--fg2:#8D97A1;--accent:#FF8A00}
+*{box-sizing:border-box;margin:0}body{background:radial-gradient(60% 50% at 50% 45%,#1A2026,var(--bg));color:var(--fg);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif;min-height:100vh;overflow:hidden;text-align:center}
+nav{display:flex;gap:28px;padding:18px 40px;font-size:14px;color:var(--fg2);justify-content:flex-end}nav b{color:var(--fg);font:700 18px "Roboto Condensed";margin-right:auto}
+.k{font:700 13px "Roboto Condensed";letter-spacing:.3em;color:var(--fg2);margin-top:2vh}
+h1{font-weight:700;font-size:clamp(34px,4vw,56px);line-height:1.15;margin-top:6px}
+#d{margin:2vh auto 0;width:fit-content}.dev{height:58vh}
+.live{display:flex;justify-content:center;gap:42px;font-family:"Roboto Condensed";margin-top:1vh}.live b{font-size:34px;color:#FF9A2E}.live small{display:block;color:var(--fg2);font-size:12px;letter-spacing:.1em}
+.act{margin-top:2vh;display:flex;gap:14px;justify-content:center}.act a{padding:10px 22px;border-radius:999px;font-weight:700}.act .p{background:var(--accent);color:#141414}.act .s{border:1px solid #2A323A;color:var(--fg)}
+.day{position:fixed;left:0;right:0;bottom:0;height:4vh;background:linear-gradient(#0E1114,#fff)}
+</style></head><body>
+<nav><b>openride</b><span>骑行模型</span><span>光边</span><span>地图</span><span>Next Stage</span><span>GitHub</span></nav>
+<p class="k">OPEN SOURCE BIKE COMPUTER</p><h1>一台从电路板到 App 都开源的码表</h1>
+<div id="d"></div>
+<div class="live"><div><small>速度 km/h</small><b>31.4</b></div><div><small>功率 W</small><b>232</b></div><div><small>心率 bpm</small><b>148</b></div><div><small>坡度 %</small><b>4.5</b></div></div>
+<div class="act"><a class="p">试玩真固件</a><a class="s">GitHub</a></div>
+<div class="day"></div>
+<script type="module">import { device } from './device.js'; document.getElementById('d').innerHTML = device('../../../site/gen/screens/320x480/04-data-8-night.png');</script>
+</body></html>

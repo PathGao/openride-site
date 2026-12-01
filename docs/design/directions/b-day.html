@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O2 区间色块</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#141414;--fg2:#545A62;--line:#C9C4BB;--accent:#FF8A00}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--fg);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif;min-height:100vh;overflow:hidden}
+nav{display:flex;gap:28px;padding:18px 40px;font-size:14px;border-bottom:1px solid var(--line)}nav b{font:700 18px "Roboto Condensed";margin-right:auto}
+.big{font:900 clamp(120px,19vw,300px)/.86 "Noto Sans SC";letter-spacing:-.04em;padding:28px 32px 0;white-space:nowrap}
+.big .r{color:var(--accent)}
+.row{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(7,1fr);height:90px}
+.row div{padding:10px 14px;font:700 15px "Roboto Condensed"}.row div i{display:inline-block;background:#141414;color:#fff;font-style:normal;padding:0 6px;margin-right:6px}
+#d{position:absolute;right:9vw;top:9vh}.dev{height:78vh;filter:drop-shadow(0 30px 40px rgba(0,0,0,.25))}
+p.sub{padding:20px 36px;max-width:520px;color:var(--fg2)}
+.cta{display:inline-block;margin:0 36px;background:var(--accent);color:#141414;padding:10px 22px;font-weight:700}
+</style></head><body>
+<nav><b>openride</b><span>骑行模型</span><span>光边</span><span>地图</span><span>Next Stage</span><span>GitHub</span></nav>
+<div class="big">开源<br>码表<span class="r">.</span></div>
+<p class="sub">从电路板到 App 全部开源。白天整格铺区间色，余光就能读懂。</p><a class="cta">在浏览器里试真固件</a>
+<div id="d"></div>
+<div class="row"><div style="background:#D5D9DE"><i>Z1</i>恢复</div><div style="background:#74A8FF"><i>Z2</i>耐力</div><div style="background:#80D693"><i>Z3</i>节奏</div><div style="background:#FFE24D"><i>Z4</i>阈值</div><div style="background:#FF6F8A"><i>Z5</i>VO2</div><div style="background:#EB8AE6"><i>Z6</i>无氧</div><div style="background:#D2C2FF"><i>Z7</i>冲刺</div></div>
+<script type="module">import { device } from './device.js'; document.getElementById('d').innerHTML = device('../../../site/gen/screens/320x480/03-data-8-day.png', { body: '#e8e4dc', block: '#cfd3d8' });</script>
+</body></html>

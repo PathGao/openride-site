@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O1 夜航仪表</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E1114;--card:#1A2026;--fg:#F2F4F6;--fg2:#8D97A1;--num:#FF9A2E;--line:#2A323A;--accent:#FF8A00}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--fg);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif;min-height:100vh;overflow:hidden}
+nav{display:flex;align-items:center;gap:28px;padding:18px 40px;font-size:14px;color:var(--fg2)}nav b{color:var(--fg);font:700 18px "Roboto Condensed";letter-spacing:.04em;margin-right:auto}
+nav .cta{background:var(--accent);color:#141414;padding:8px 16px;border-radius:999px;font-weight:700}
+.stage{position:relative;height:calc(100vh - 64px);display:grid;place-items:center}
+.dev{height:78vh}
+.hud{position:absolute;inset:0;pointer-events:none;font-family:"Roboto Condensed"}
+.cell{position:absolute;background:var(--card);border-radius:14px;padding:14px 18px;min-width:150px;border-bottom:4px solid var(--z,transparent)}
+.cell small{display:block;color:var(--fg2);font-size:13px;letter-spacing:.08em}.cell b{font-size:44px;color:var(--num);line-height:1}.cell span{color:var(--fg2);margin-left:4px}
+h1{position:absolute;left:40px;bottom:48px;font-weight:900;font-size:56px;line-height:1.1;letter-spacing:-.01em}h1 em{font-style:normal;color:var(--num)}
+p.sub{position:absolute;left:40px;bottom:16px;color:var(--fg2);font-size:15px}
+</style></head><body>
+<nav><b>openride</b><span>骑行模型</span><span>光边</span><span>地图</span><span>Next Stage</span><span class="cta">GitHub</span></nav>
+<div class="stage"><div id="d"></div>
+<div class="hud">
+<div class="cell" style="left:10%;top:14%;--z:#FFE24D"><small>功率 · Z4</small><b>232</b><span>W</span></div>
+<div class="cell" style="left:12%;top:40%;--z:#80D693"><small>心率 · Z3</small><b>148</b><span>bpm</span></div>
+<div class="cell" style="right:10%;top:18%"><small>速度</small><b>31.4</b><span>km/h</span></div>
+<div class="cell" style="right:12%;top:44%;--z:#FFE24D"><small>坡度</small><b>4.5</b><span>%</span></div>
+</div>
+<h1>夜里也看得清<br>每一个<em>读数</em></h1><p class="sub">开源码表 openride · 屏幕和光边由浏览器里运行的真固件驱动</p>
+</div>
+<script type="module">import { device } from './device.js'; document.getElementById('d').innerHTML = device('../../../site/gen/screens/320x480/04-data-8-night.png');</script>
+</body></html>
