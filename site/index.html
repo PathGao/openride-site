@@ -54,7 +54,7 @@
   </section>
 
   <section class="intro">
-    <p>openride 是一台从电路板到 App 全部开源的自行车码表：思澈 SF32LB57 模组（主控、PSRAM 和 Wi-Fi 在一个模组里），2.8 寸或 3.5 寸半反半透屏，北斗加 GPS 双频定位，蓝牙和 ANT+，扬声器，顶部一圈分三区的光边。下面先讲三处只有它有的设计。</p>
+    <p>openride 是一台从电路板到 App 全部开源的自行车码表：思澈 SF32LB57 模组（主控、PSRAM 和 Wi-Fi 在一个模组里），2.8 寸或 3.5 寸半反半透屏，北斗加 GPS 双频定位，蓝牙和 ANT+，扬声器，屏幕上方一块分三区的光边。下面先讲三处只有它有的设计。</p>
   </section>
 
   <!-- 独有设计 1：骑行模型 -->
@@ -70,7 +70,7 @@
         <label>前方坡度 <output id="o-ahead"></output><input id="in-ahead" type="range" min="-8" max="15" step="0.5" value="6"></label>
         <label>功率 <output id="o-power"></output><input id="in-power" type="range" min="0" max="600" step="5" value="230"></label>
         <label>踏频 <output id="o-cad"></output><input id="in-cad" type="range" min="40" max="120" step="1" value="88"></label>
-        <p class="note">骑手设定：CP 250 W、W′ 20 kJ、FTP 250 W、平路目标 200 W，2×11 变速。速度按 80 kg、风阻面积 0.32 m² 由功率和坡度估算。模型 1 秒在这里走 0.25 秒。</p>
+        <p class="note">骑手设定：CP 250 W、W′ 20 kJ、FTP 250 W、平路目标 200 W，2×11 变速。速度按 80 kg、风阻面积 0.32 m² 由功率和坡度估算。这里每 0.25 秒算一步，每步相当于骑 1 秒，所以 W′bal 比实际快 4 倍。</p>
         <button type="button" id="model-reset">重置 W′bal</button>
       </div>
       <div class="model-out">
@@ -97,7 +97,7 @@
     <div class="block-head">
       <p class="kicker">独有设计 · 02</p>
       <h2>三区光边：余光就能看懂</h2>
-      <p>顶部整块是光边，背面两道挡光筋把它分成左肩、顶部、右肩三区。转向时对应一侧两短闪，换挡建议在两肩对称流动，平时顶部显示心率或功率区间的颜色。点一个区，或者点下面的动画。动画定义来自 <code>docs/design/light-animations.json</code>，由固件的光边引擎实时合成。</p>
+      <p>屏幕上方整块是光边，背面两道挡光筋把它分成左肩、中区、右肩三区。转向时对应一侧肩膀两短闪，换挡建议在两肩对称流动，平时中区显示数据色：心率区间、功率区间或骑行模型的目标功率。点一个区，或者点下面的动画。动画定义来自 <code>docs/design/light-animations.json</code>，由固件的光边引擎实时合成。</p>
     </div>
     <div class="edge-wrap">
       <div class="edge-front" id="edge-front"></div>
@@ -146,7 +146,7 @@
     <div class="block-head">
       <p class="kicker">插件</p>
       <h2>插件：能写数据格、能发提醒，碰不到无线和电源</h2>
-      <p>手机上的任何 App 按公开协议就能往码表送数据格和提醒。码表端插件跑在沙盒里，申请的光边动画要过安全检查：只能用顶部、不能超长、不能红蓝爆闪。下面两个按钮把插件动画交给固件里的检查器。</p>
+      <p>手机上的任何 App 按公开协议就能往码表送数据格和提醒。码表端插件以后跑在 WASM 沙盒里（主控定型、固件稳定后做），它申请的光边动画要过安全检查：只能用中区、不能超长、不能红蓝爆闪。检查器已经写在固件里，下面两个按钮把插件动画交给它。</p>
       <div class="btn-row">
         <button type="button" data-plugin="plugin_tire_low">胎压低（插件示例）</button>
         <button type="button" data-plugin="plugin_police">红蓝爆闪</button>
@@ -205,7 +205,7 @@
       </div>
     </div>
     <div class="tab" data-panel="screens" hidden>
-      <div class="seg" id="screens-size"><button type="button" aria-pressed="true" data-s="240x320">2.8 寸</button><button type="button" aria-pressed="false" data-s="320x480">3.5 寸</button></div>
+      <div class="seg" id="screens-size"><button type="button" aria-pressed="true" data-s="320x480">3.5 寸</button><button type="button" aria-pressed="false" data-s="240x320">2.8 寸</button></div>
       <div class="shots grid" id="all-shots"></div>
     </div>
     <div class="tab" data-panel="app" hidden>

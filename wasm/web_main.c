@@ -180,6 +180,10 @@ EMSCRIPTEN_KEEPALIVE void web_model_init(int cp, int wprime, int ftp, int base)
     model_init(&rm, &p);
 }
 
+/* The model's state as bytes (model_t has no pointers): the page copies it into the next module when the hero restarts. */
+EMSCRIPTEN_KEEPALIVE model_t *web_model_state(void) { return &rm; }
+EMSCRIPTEN_KEEPALIVE int web_model_size(void) { return (int)sizeof rm; }
+
 /* One second of riding. Returns { W'bal J, zone, target lo, target hi, shift dir, front, rear, target cadence, state }. */
 EMSCRIPTEN_KEEPALIVE float *web_model_step(float power, float cadence, float speed_mps, float grade, float grade_ahead)
 {

@@ -28,7 +28,7 @@ const CAPTION = {
   left: '左转：码表左肩、左把堵、尾灯和头盔灯左侧同步闪烁',
   right: '右转：右侧一起闪',
   brake: '刹车：码表测到减速，尾灯和头盔灯同时变亮',
-  radar: '后方来车：两个把堵震动提醒，光边左肩变红，尾灯加快闪烁',
+  radar: '后方来车快速接近：光边两肩一起红色快闪，两个把堵震动，尾灯加快闪烁提醒后车',
 };
 
 export function setupNext(host, buttons) {

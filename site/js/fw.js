@@ -49,6 +49,10 @@ export async function startFirmware({ w = 240, h = 320, replay = true } = {}) {
     for (let i = 0; i < 12; i++) out.push([f[p + 4 * i], f[p + 4 * i + 1], f[p + 4 * i + 2], f[p + 4 * i + 3]]);
     return out;
   };
+  // the ride model's whole state (a plain struct), to carry it into a fresh module
+  const ms = c('web_model_state', 'number', []), mn = c('web_model_size', 'number', [])();
+  api.modelState = () => M.HEAPU8.slice(ms(), ms() + mn);
+  api.setModelState = b => { if (b.length !== mn) throw new Error('骑行模型状态大小不符'); M.HEAPU8.set(b, ms()); };
   api.modelOut = (...a) => { const p = api.modelStep(...a) >> 2; return Array.from(M.HEAPF32.subarray(p, p + 9)); };
   return api;
 }

@@ -14,13 +14,17 @@ $('#foot-src').textContent = `页面内容由脚本从 openride ${src.branch} �
 // ---------- the hero firmware: replay, drives the 3D device and every light edge on the page ----------
 let hero;
 let heroBusy = false;
+// The ride model section runs on the hero's module: a restart at the end of the replay carries its state over,
+// so W'bal does not jump back to full in the middle of someone's dragging.
 async function bootHero() {
   heroBusy = true;
-  hero = await startFirmware({ w: 240, h: 320, replay: true });
-  hero.speed(+$('#hero-speed').value);
-  hero.modelInit(250, 20000, 250, 200);
+  const h = await startFirmware({ w: 240, h: 320, replay: true });
+  h.speed(+$('#hero-speed').value);
+  if (hero) h.setModelState(hero.modelState()); else h.modelInit(250, 20000, 250, 200);
+  hero = h;
   heroBusy = false;
 }
+const heroFailed = e => { $('#hero-loading').textContent = '加载失败：' + e.message; console.error(e); };
 
 const views = [];          // { view, visible }
 const watch = (el, obj) => new IntersectionObserver(es => { obj.visible = es[0].isIntersecting; }).observe(el);
@@ -42,7 +46,7 @@ Promise.all([bootHero(), heroView.view.load('gen/device.glb'), moodView.view.loa
   $('#hero-loading').remove();
   heroView.view.setNameplate('#E86A00');
   $('#agents-md').textContent = hero.agentsMd();
-}, e => { $('#hero-loading').textContent = '加载失败：' + e.message; console.error(e); });
+}, heroFailed);
 
 // ---------- hero controls ----------
 keyButtons($('#hero-keys'), () => hero);
@@ -92,19 +96,21 @@ function playZone(z) { play(ZONE_ANIM[z]); }
   }
   const hint = document.createElement('p');
   hint.className = 'note';
-  hint.textContent = '点光边：左肩左转，右肩右转，顶部计圈。常驻状态（记录中、心率区间这类）播 6 秒。没有点的时候，光边跟着首屏的回放走，回放里的换挡建议和来车也会出现在这里。';
+  hint.textContent = '点光边：左肩左转，右肩右转，中区计圈。常驻状态（记录中、心率区间这类）播 6 秒。没有点的时候，光边跟着首屏的回放走，回放里的换挡建议和来车也会出现在这里。';
   list.append(hint);
 }
 
 // ---------- plugins ----------
-const BAD = { 1: '一秒内闪得太多', 2: '红蓝交替闪烁', 4: '超出顶部区域', 8: '一次性动画太长', 16: '循环太快', 32: '亮度超限', 64: '轨道或关键帧太多', 128: '不在插件层' };
+const BAD = { 1: '一秒内闪得太多', 2: '红蓝交替闪烁', 4: '用了两肩（插件只能用中区）', 8: '一次性动画太长', 16: '循环太快', 32: '亮度超限', 64: '轨道或关键帧太多', 128: '不在插件层' };
 for (const b of document.querySelectorAll('[data-plugin]')) {
   b.addEventListener('click', () => {
-    if (!hero) return;
-    const id = b.dataset.plugin, bad = hero.validate(id);
     const v = $('#plugin-verdict');
+    delete v.dataset.ok;
+    if (!hero) { v.textContent = '固件还没加载好。'; return; }
+    const id = b.dataset.plugin, bad = hero.validate(id);
+    if (bad < 0) { v.textContent = `固件里没有动画 ${id}。`; return; }
     if (bad === 0) { hero.light(id, ''); v.textContent = '通过检查，已在光边上播放。'; v.dataset.ok = 1; }
-    else { v.textContent = '被拒绝：' + Object.entries(BAD).filter(([k]) => bad & k).map(([, t]) => t).join('、') + '。'; delete v.dataset.ok; }
+    else v.textContent = '被拒绝：' + Object.entries(BAD).filter(([k]) => bad & k).map(([, t]) => t).join('、') + '。';
   });
 }
 
@@ -176,16 +182,19 @@ $('#explode').addEventListener('input', e => moodView.view.setExplode(+e.target.
 $('#mood-note').textContent = '颜色是示意，外壳模型来自 openride 的 CadQuery 图纸。';
 
 // ---------- screenshots ----------
-const shot = (s, cls = '') => `<figure class="${cls}"><img src="${s.file}" alt="${s.title}" loading="lazy" width="240" height="320"><figcaption>${s.title}</figcaption></figure>`;
-const by = size => Object.fromEntries(manifest.screens[size].map(s => [s.name, s]));
-const s240 = by('240x320');
-$('#map-shots').innerHTML = ['05-map-gaode', '08-turn-card', '24-map-osm-day', '07-map-osm-night'].map(n => s240[n]).filter(Boolean).map(s => shot(s)).join('');
-$('#plugin-shots').innerHTML = ['16-alert-plugin', '03-data-8-day'].map(n => s240[n]).filter(Boolean).map(s => shot(s)).join('');
+// 320x480 (3.5 inch) is the main screen; the 2.8 inch one is a tab of the full list.
+const MAIN = '320x480';
+const shot = (s, size) => { const [w, h] = size.split('x');
+  return `<figure><img src="${s.file}" alt="${s.title}" loading="lazy" width="${w}" height="${h}"><figcaption>${s.title}</figcaption></figure>`; };
+const pick = (size, names) => { const by = Object.fromEntries(manifest.screens[size].map(s => [s.name, s]));
+  return names.map(n => by[n]).filter(Boolean).map(s => shot(s, size)).join(''); };
+$('#map-shots').innerHTML = pick(MAIN, ['05-map-gaode', '08-turn-card', '24-map-osm-day', '07-map-osm-night']);
+$('#plugin-shots').innerHTML = pick(MAIN, ['16-alert-plugin', '03-data-8-day']);
 function showAll(size) {
-  $('#all-shots').innerHTML = manifest.screens[size].filter(s => !s.name.includes('light')).map(s => shot(s)).join('');
+  $('#all-shots').innerHTML = manifest.screens[size].filter(s => !s.name.includes('light')).map(s => shot(s, size)).join('');
   $('#all-shots').dataset.size = size;
 }
-showAll('240x320');
+showAll(MAIN);
 for (const b of document.querySelectorAll('#screens-size button')) b.addEventListener('click', () => {
   document.querySelectorAll('#screens-size button').forEach(x => x.setAttribute('aria-pressed', x === b));
   showAll(b.dataset.s);
@@ -212,9 +221,10 @@ async function bootSim() {
 $('#sim-scheme').addEventListener('change', e => sim?.scheme(+e.target.value));
 keyButtons($('#sim-keys'), () => sim);
 watch(simCanvas, new Proxy({}, { set: (o, k, v) => { simVisible = v; if (v && !sim && !simBusy) bootSim(); return true; } }));
-bindKeyboard(() => (simVisible ? sim : hero), () => true);
+// Only while a device is on screen: elsewhere the arrows and space scroll the page.
+bindKeyboard(() => (simVisible ? sim : hero), () => simVisible || heroView.visible);
 
-$('#board-note').textContent = `主板 3D 视图由 kicad-cli 从 openride ${src.commit.slice(0, 7)} 的 hardware/mainboard 导出。主板正在改用思澈 SF32LB57 模组，布线等改板完成、屏幕规格书到手后再做，所以这里还看不到走线。拖动旋转，滚轮缩放。`;
+$('#board-note').textContent = `主板 3D 视图由 kicad-cli 从 openride ${src.commit.slice(0, 7)} 的 hardware/mainboard 导出。这一版还是改板前的主板（主控 SF32LB52J）。主板正在改用思澈 SF32LB57 模组，改板合并后重新生成；布线等改板完成、屏幕规格书到手后再做，所以这里还看不到走线。拖动旋转，滚轮缩放。`;
 const appPanel = $('#app-panel');
 if (manifest.app?.length) {
   appPanel.innerHTML = `<p class="note">安卓 App 当前版本在模拟器里的截图，连的是 App 内置的演示码表。界面还是最简版本，正式界面在做。</p><div class="shots">${manifest.app.map(a => `<figure class="app"><img src="${a.file}" alt="${a.title}" loading="lazy" width="1080" height="2400"><figcaption>${a.title}</figcaption></figure>`).join('')}</div>`;
@@ -240,7 +250,7 @@ function frame(now) {
   const dt = Math.min(now - last, 100);
   last = now;
   if (hero && !heroBusy) {
-    if (hero.tick(dt)) bootHero();          // replay ended: start over
+    if (hero.tick(dt)) bootHero().catch(heroFailed);   // replay ended: start over
     const px = hero.edgePx();
     if (heroView.visible || moodView.visible) {
       const img = hero.frame();

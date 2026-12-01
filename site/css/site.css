@@ -180,7 +180,8 @@ legend { color: var(--muted); margin-bottom: 10px; padding: 0; }
 [data-mode=left] .n-el, [data-mode=right] .n-er, [data-mode=left] .n-hl.n-l, [data-mode=right] .n-hl.n-r { animation: blinkStroke .5s steps(1) infinite; }
 [data-mode=brake] .n-tail { fill: #ff2a1a; filter: drop-shadow(0 0 8px #ff2a1a); }
 [data-mode=brake] .n-hl { stroke: #ff2a1a; }
-[data-mode=radar] .n-el { stroke: #ff2a1a; }
+@keyframes blinkRed { 0%, 49% { stroke: #ff2a1a; } 50%, 100% { stroke: #3a322c; } }
+[data-mode=radar] .n-el, [data-mode=radar] .n-er { animation: blinkRed .5s steps(1) infinite; }
 [data-mode=radar] .n-plug { animation: buzz .12s linear infinite; fill: #4a3a30; }
 [data-mode=radar] .n-tail { animation: flash .3s steps(1) infinite; }
 [data-mode=radar] .n-car { transform: translateX(-60px); }

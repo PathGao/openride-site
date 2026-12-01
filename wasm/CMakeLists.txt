@@ -29,7 +29,7 @@ add_executable(fw web_main.c ${FW}/sim/sim_world.c ${FW}/sim/sim_replay.c ${FW}/
 target_include_directories(fw PRIVATE ${FW}/sim ${FW}/host_test)
 target_link_libraries(fw ui)
 target_link_options(fw PRIVATE -O2 -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME=createFirmware -sALLOW_MEMORY_GROWTH=1
-    -sENVIRONMENT=web -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAPU16,HEAPF32,UTF8ToString
+    -sENVIRONMENT=web -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAPU8,HEAPU16,HEAPF32,UTF8ToString
     "SHELL:--preload-file ${FW}/ui/fonts/ui_font_cn16.bin@/fonts/ui_font_cn16.bin"
     "SHELL:--preload-file ${FW}/ui/fonts/ui_font_cn21a.bin@/fonts/ui_font_cn21a.bin"
     "SHELL:--preload-file ${FW}/ui/fonts/ui_font_cn21b.bin@/fonts/ui_font_cn21b.bin"
