@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Renders the hero's first view for scripts/poster.mjs: the 3.5 inch device in HERO_POSE with the firmware's screen
+     and light edge, on a transparent background, at the hero stage's 4:5 aspect. Served from the repository root. -->
+<meta charset="utf-8">
+<style>html, body { margin: 0; background: transparent; } #s { width: 800px; height: 1000px; }</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<div id="s"></div>
+<script type="module">
+import { Device3D, HERO_POSE } from '../site/js/device3d.js';
+import { startFirmware } from '../site/js/fw.js';
+try {
+  const v = new Device3D(document.getElementById('s'));
+  v.setPose(HERO_POSE);
+  const [fw] = await Promise.all([startFirmware({ w: 320, h: 480, replay: true }), v.load('../site/gen/device-35.glb')]);
+  fw.scheme(2);   // night theme, as the hero (main.js bootHero)
+  fw.speed(16);
+  for (let i = 0; i < 3000 && fw.rideS() < 150; i++) fw.tick(100);   // two and a half minutes in: the data page with numbers
+  fw.light('power_zone', 'Z3');
+  for (let i = 0; i < 12; i++) fw.tick(100);  // let the centre zone fade in
+  v.setNameplate('#FF8A00');
+  v.setScreen(fw.frame());
+  v.setEdge(fw.edgePx());
+  v.render();
+  window.posterReady = fw.rideS() >= 150 ? 'ok' : 'error: the replay did not start (ride time ' + fw.rideS() + ' s)';
+} catch (e) {
+  window.posterReady = 'error: ' + e.message;
+}
+</script>

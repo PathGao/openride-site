@@ -5,6 +5,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+// The hero's opening pose: slightly turned so the light block's thickness shows. scripts/poster.html renders the poster
+// in this pose, so the 3D view takes over from the poster without a jump.
+export const HERO_POSE = { rotY: -0.32, rotX: 0.06, explode: 0 };
+
 const S = 10;                     // model is in metres: 10x makes the device about 1 unit tall
 const cache = {};
 const load = url => (cache[url] ||= new GLTFLoader().loadAsync(url));
@@ -60,10 +64,17 @@ function edgeLut(geo) {
   return { c, lut };
 }
 
+// Parts that move together when the device comes apart: the board with its components, the screen adapter with its
+// components, the five key plungers. Every other node is its own part, so a reworked enclosure needs no list here.
+const group = k => /^part_|^board$/.test(k) ? 'board' : /^adp_|^adapter$/.test(k) ? 'adapter' : /^plunger/.test(k) ? 'plunger' : k;
+
 export class Device3D {
-  constructor(el, { hero = false } = {}) {
+  // interactive: drag to orbit, wheel to zoom. Without it the pose comes only from setPose (the scroll story).
+  // widen: the canvas is that many times the stage's width (CSS places it), so a turned or exploded device is not cut
+  // off at the stage's sides; the vertical framing, and so the poster, stay the same.
+  constructor(el, { interactive = false, widen = 1 } = {}) {
     this.el = el;
-    this.hero = hero;
+    this.widen = widen;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -74,25 +85,34 @@ export class Device3D {
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.environmentIntensity = 0.35;
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.01, 50);
-    this.camera.position.set(hero ? 1.3 : 1.5, hero ? 0.05 : 0.2, hero ? 4.5 : 3.9);   // the 3.5 inch shell is 1.44 units tall
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping = true;
-    this.controls.enablePan = false;
-    this.controls.minDistance = 1.2;
-    this.controls.maxDistance = 6;
-    this.controls.enableZoom = !hero;   // the page scrolls over the hero
+    this.camera.position.set(0, 0, 3.4);   // the 3.5 inch shell is 1.44 units tall
+    if (interactive) {
+      this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+      this.controls.enableDamping = true;
+      this.controls.enablePan = false;
+      this.controls.minDistance = 1.2;
+      this.controls.maxDistance = 6;
+      this.camera.position.set(1.5, 0.2, 3.9);
+    }
     const key = new THREE.DirectionalLight(0xfff1e0, 1.6); key.position.set(2, 3, 4);
     const rim = new THREE.DirectionalLight(0xff8a00, 0.9); rim.position.set(-3, 1, -2);
     this.scene.add(key, rim, new THREE.AmbientLight(0x404050, 0.6));
-    this.zoneLights = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xff6a00, 0, 1.2, 1.5); this.scene.add(l); return l; });
-    this.explode = 0;
+    // the pose turns this pivot; the model inside it is moved so its centre sits on the pivot
+    this.pivot = new THREE.Group();
+    this.scene.add(this.pivot);
+    this.zoneLights = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xff6a00, 0, 1.2, 1.5); this.pivot.add(l); return l; });
+    this.pose = { rotY: 0, rotX: 0, explode: 0 };
+    this.loads = 0;
+    this.dirty = true;
     new ResizeObserver(() => this.resize()).observe(el);
     this.resize();
   }
 
   async load(url) {
+    const gen = ++this.loads;   // two loads in flight: only the latest one is put on screen
     const gltf = await load(url);
-    if (this.root) this.scene.remove(this.root);
+    if (gen !== this.loads) return this;
+    if (this.root) this.pivot.remove(this.root);
     const root = gltf.scene.clone(true);
     root.scale.setScalar(S);
     this.parts = {};
@@ -105,7 +125,7 @@ export class Device3D {
       const fin = FINISH[key] || FINISH[src.name] || { roughness: 0.6 };
       o.material = new THREE.MeshStandardMaterial({ color: fin.color ? new THREE.Color(fin.color) : src.color, roughness: fin.roughness, metalness: fin.metalness || 0, flatShading: true });
       o.userData.base = o.position.clone();
-      o.userData.part = key;
+      o.userData.part = group(key);
     });
     // GLTFLoader names the mesh node after the glTF node; fall back on the material name for split meshes
     const byName = n => this.parts[n] || Object.values(this.parts).find(m => m.name === n);
@@ -135,10 +155,19 @@ export class Device3D {
     root.position.sub(mid);
     this.zonePos?.forEach(p => p.sub(mid));
     this.zonePos?.forEach((p, i) => this.zoneLights[i].position.copy(p));
+    // exploded view: each part's place in the front-to-back order, spaced evenly about the middle
+    const cz = {};
+    root.traverse(o => {
+      if (!o.userData.part) return;
+      (cz[o.userData.part] ||= []).push(new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).z);
+    });
+    const order = Object.entries(cz).map(([k, zs]) => [k, zs.reduce((a, b) => a + b) / zs.length]).sort((a, b) => a[1] - b[1]).map(e => e[0]);
+    this.layer = Object.fromEntries(order.map((k, i) => [k, i - (order.length - 1) / 2]));
     this.root = root;
-    this.scene.add(root);
-    this.controls.target.set(0, this.hero ? -0.08 : 0, 0);
+    this.pivot.add(root);
+    this.controls?.target.set(0, 0, 0);
     this.size = box.getSize(new THREE.Vector3());
+    this.setPose(this.pose);
     return this;
   }
 
@@ -168,6 +197,7 @@ export class Device3D {
     if (this.canvas.width !== img.width) { this.canvas.width = img.width; this.canvas.height = img.height; this.tex.dispose(); }
     this.ctx.putImageData(img, 0, 0);
     this.tex.needsUpdate = true;
+    this.dirty = true;
   }
 
   // px: 12 x [r, g, b (0..255), v (0..1)]
@@ -181,39 +211,45 @@ export class Device3D {
       if (v > 0.001) l.color.setRGB(r / v / 255, g / v / 255, bl / v / 255);
       l.intensity = v / 4 * 0.6;
     });
+    this.dirty = true;
   }
 
-  setNameplate(hex) { this.nameplate?.material.color.set(hex); }
-  setEdgeBase(hex, opacity) { if (this.edgeU) { this.edgeU.base.value.set(hex); this.edgeU.uAlpha.value = opacity; } }
+  setNameplate(hex) { this.nameplate?.material.color.set(hex); this.dirty = true; }
+  setEdgeBase(hex, opacity) { if (this.edgeU) { this.edgeU.base.value.set(hex); this.edgeU.uAlpha.value = opacity; this.dirty = true; } }
 
-  // 0..1: outer parts forward, back cover backward (the two shells and the outer parts come apart)
-  setExplode(f) {
-    const d = (this.size?.z || 0.3) * 1.4 * f / S;
-    const off = { light_block: 1.6, nameplate: 1.6, window_left: 1.6, window_top: 1.6, window_right: 1.6, lens: 0.7, front_shell: 0.7,
-                  als_window: 0.7, screen: 0.25, battery: -0.5, back_cover: -1.2, mount: -1.8 };
+  // the scroll story and the controls: turn about the vertical axis, tilt, and 0..1 apart (front to back, in stacking order)
+  setPose({ rotY = this.pose.rotY, rotX = this.pose.rotX, explode = this.pose.explode }) {
+    this.pose = { rotY, rotX, explode };
+    this.dirty = true;
+    this.pivot.rotation.set(rotX, rotY, 0);
+    if (!this.root) return;
+    const step = (this.size.z * 0.4 * explode) / S;
     this.root.traverse(o => {
       if (!o.userData.base) return;
-      const p = o.userData.part;
-      const k = off[p] ?? (p?.startsWith('plunger') ? 0.7 : 0);
-      o.position.copy(o.userData.base).add(new THREE.Vector3(0, 0, k * d));
+      o.position.copy(o.userData.base);
+      o.position.z += (this.layer[o.userData.part] || 0) * step;
     });
-    if (this.zonePos) this.zoneLights.forEach((l, i) => l.position.copy(this.zonePos[i]).add(new THREE.Vector3(0, 0, 1.6 * d * S)));
+    const k = this.layer.light_block || 0;
+    if (this.zonePos) this.zoneLights.forEach((l, i) => l.position.copy(this.zonePos[i]).add(new THREE.Vector3(0, 0, k * step * S)));
   }
 
   resize() {
-    const w = this.el.clientWidth, h = this.el.clientHeight;
+    const w = this.el.clientWidth * this.widen, h = this.el.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    // keep the whole device in view on narrow screens
-    this.camera.fov = w / h < 0.8 ? 42 : 30;
+    // keep the whole device in view on narrow stages
+    this.camera.fov = w / h / this.widen < 0.6 ? 40 : 30;
     this.camera.updateProjectionMatrix();
+    this.dirty = true;
   }
 
-  render(t) {
-    if (this.hero && this.root) this.root.rotation.y = Math.sin(t / 4000) * 0.18;
-    this.controls.update();
+  // draws only when something changed: the page keeps several of these alive
+  render() {
+    if (this.controls?.update()) this.dirty = true;
+    if (!this.dirty) return;
     this.renderer.render(this.scene, this.camera);
+    this.dirty = false;
   }
 }
 

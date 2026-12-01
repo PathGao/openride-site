@@ -13,10 +13,12 @@ target_include_directories(lvgl PUBLIC ${LVGL_DIR} ${FW}/ui ${FW}/sim)
 target_compile_definitions(lvgl PUBLIC LV_CONF_INCLUDE_SIMPLE)
 target_compile_options(lvgl PRIVATE -w)
 
-file(GLOB CORE_SRC ${FW}/core/*.c ${FW}/core/proto/openride/link/*.pb.c)
-add_library(core STATIC ${CORE_SRC} ${FW}/third_party/nanopb/pb_common.c ${FW}/third_party/nanopb/pb_encode.c
-    ${FW}/third_party/nanopb/pb_decode.c)
-target_include_directories(core PUBLIC ${FW}/core ${FW}/core/proto ${FW}/third_party/nanopb)
+# Same sources as the simulator's core library (firmware/sim/CMakeLists.txt), sensor hub client included.
+set(HUB ${FW}/sensor-hub)
+file(GLOB CORE_SRC ${FW}/core/*.c ${FW}/core/proto/openride/link/*.pb.c ${FW}/core/proto/openride/hub/*.pb.c)
+add_library(core STATIC ${CORE_SRC} ${HUB}/common/hub_frame.c ${HUB}/common/hub_wire.c ${HUB}/host/hub_client.c
+    ${FW}/third_party/nanopb/pb_common.c ${FW}/third_party/nanopb/pb_encode.c ${FW}/third_party/nanopb/pb_decode.c)
+target_include_directories(core PUBLIC ${FW}/core ${FW}/core/proto ${FW}/third_party/nanopb ${HUB}/common ${HUB}/host)
 target_compile_options(core PRIVATE -w)
 
 file(GLOB UI_SRC ${FW}/ui/*.c ${FW}/ui/fonts/*.c)

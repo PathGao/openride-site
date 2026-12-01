@@ -1,4 +1,4 @@
-// Next Stage: a schematic of the handlebar-plug modules and linked accessories. Illustration only; none of it exists yet.
+// Next Stage: a schematic of the bar-end modules (as wide as the bar; barend.js has the scale drawing) and linked accessories. Illustration only; none of it exists yet.
 const SVG = `
 <svg viewBox="0 0 640 280" role="img" aria-label="示意：码表、两个把堵、尾灯和头盔灯联动">
   <g class="n-links">
@@ -7,8 +7,8 @@ const SVG = `
   </g>
   <line class="n-bar" x1="60" y1="74" x2="340" y2="74"/>
   <line class="n-bar" x1="200" y1="74" x2="200" y2="120"/>
-  <rect class="n-plug n-l" x="34" y="64" width="26" height="20" rx="5"/>
-  <rect class="n-plug n-r" x="340" y="64" width="26" height="20" rx="5"/>
+  <rect class="n-plug n-l" x="44" y="70.5" width="16" height="7" rx="2"/>
+  <rect class="n-plug n-r" x="340" y="70.5" width="16" height="7" rx="2"/>
   <text x="47" y="108" class="n-t">左把堵</text><text x="353" y="108" class="n-t">右把堵</text>
   <path class="n-dev" d="M182 98 V58 L192 46 H208 L218 58 V98 Z"/>
   <path class="n-edge n-el" d="M184 70 V58 L192 48"/><path class="n-edge n-ec" d="M192 48 H208"/><path class="n-edge n-er" d="M208 48 L216 58 V70"/>
@@ -45,8 +45,6 @@ export function setupNext(host, buttons) {
     set(b.dataset.next);
     timer = setTimeout(() => set(''), 5000);
   }));
-  // cycle on its own until someone clicks
-  const order = ['left', 'brake', 'radar', 'right'];
-  let i = 0, auto = setInterval(() => set(order[i++ % order.length]), 4000);
-  buttons.forEach(b => b.addEventListener('click', () => clearInterval(auto), { once: true }));
+  // shows one demo (5 s) the first time it comes into view; nothing loops on its own
+  return mode => { clearTimeout(timer); set(mode); timer = setTimeout(() => set(''), 5000); };
 }

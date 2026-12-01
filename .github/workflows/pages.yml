@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check the generated files are there
-        run: for f in manifest.json fw.js fw.wasm fw.data device-28.glb device-35.glb light-animations.json; do test -s "site/gen/$f"; done
+        run: for f in manifest.json fw.js fw.wasm fw.data device-28.glb device-35.glb light-animations.json poster-35.webp; do test -s "site/gen/$f"; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

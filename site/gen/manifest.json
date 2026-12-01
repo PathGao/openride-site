@@ -1,7 +1,7 @@
 {
  "openride": {
-  "commit": "66872f181215d400be52c6a97bb9063d184bcb9c",
-  "date": "2026-12-01T20:49:53+08:00",
+  "commit": "a6b65f3825bf42c2698848b988c68100ec2f7946",
+  "date": "2026-12-01T22:07:48+08:00",
   "branch": "integrate"
  },
  "screens": {
@@ -122,6 +122,31 @@
     "title": "地图·OSM 矢量（白天）"
    },
    {
+    "file": "gen/screens/240x320/25-turn-card-night.png",
+    "name": "25-turn-card-night",
+    "title": "转向卡片（夜间）"
+   },
+   {
+    "file": "gen/screens/240x320/26-climb-night.png",
+    "name": "26-climb-night",
+    "title": "爬坡页（夜间）"
+   },
+   {
+    "file": "gen/screens/240x320/27-data-6-night.png",
+    "name": "27-data-6-night",
+    "title": "数据页·6 格（夜间）"
+   },
+   {
+    "file": "gen/screens/240x320/28-status-searching.png",
+    "name": "28-status-searching",
+    "title": "状态栏·搜星中"
+   },
+   {
+    "file": "gen/screens/240x320/29-status-lost-hr-off.png",
+    "name": "29-status-lost-hr-off",
+    "title": "状态栏·定位丢失、心率断开"
+   },
+   {
     "file": "gen/screens/240x320/30-light-power-z4.png",
     "name": "30-light-power-z4",
     "title": "光边·功率区间 Z4"
@@ -174,7 +199,7 @@
    {
     "file": "gen/screens/240x320/replay-radar-fast-light.png",
     "name": "replay-radar-fast-light",
-    "title": "replay-radar-fast-light"
+    "title": "回放·来车快速接近（光边）"
    },
    {
     "file": "gen/screens/240x320/replay-radar-fast.png",
@@ -184,7 +209,7 @@
    {
     "file": "gen/screens/240x320/replay-radar-near-light.png",
     "name": "replay-radar-near-light",
-    "title": "replay-radar-near-light"
+    "title": "回放·来车接近（光边）"
    },
    {
     "file": "gen/screens/240x320/replay-radar-near.png",
@@ -194,12 +219,12 @@
    {
     "file": "gen/screens/240x320/replay-shift-easier-light.png",
     "name": "replay-shift-easier-light",
-    "title": "replay-shift-easier-light"
+    "title": "回放·建议换轻档（光边）"
    },
    {
     "file": "gen/screens/240x320/replay-shift-harder-light.png",
     "name": "replay-shift-harder-light",
-    "title": "replay-shift-harder-light"
+    "title": "回放·建议换重档（光边）"
    },
    {
     "file": "gen/screens/240x320/replay-tunnel-dr.png",
@@ -329,6 +354,31 @@
     "title": "地图·OSM 矢量（白天）"
    },
    {
+    "file": "gen/screens/320x480/25-turn-card-night.png",
+    "name": "25-turn-card-night",
+    "title": "转向卡片（夜间）"
+   },
+   {
+    "file": "gen/screens/320x480/26-climb-night.png",
+    "name": "26-climb-night",
+    "title": "爬坡页（夜间）"
+   },
+   {
+    "file": "gen/screens/320x480/27-data-6-night.png",
+    "name": "27-data-6-night",
+    "title": "数据页·6 格（夜间）"
+   },
+   {
+    "file": "gen/screens/320x480/28-status-searching.png",
+    "name": "28-status-searching",
+    "title": "状态栏·搜星中"
+   },
+   {
+    "file": "gen/screens/320x480/29-status-lost-hr-off.png",
+    "name": "29-status-lost-hr-off",
+    "title": "状态栏·定位丢失、心率断开"
+   },
+   {
     "file": "gen/screens/320x480/30-light-power-z4.png",
     "name": "30-light-power-z4",
     "title": "光边·功率区间 Z4"
@@ -381,7 +431,7 @@
    {
     "file": "gen/screens/320x480/replay-radar-fast-light.png",
     "name": "replay-radar-fast-light",
-    "title": "replay-radar-fast-light"
+    "title": "回放·来车快速接近（光边）"
    },
    {
     "file": "gen/screens/320x480/replay-radar-fast.png",
@@ -391,7 +441,7 @@
    {
     "file": "gen/screens/320x480/replay-radar-near-light.png",
     "name": "replay-radar-near-light",
-    "title": "replay-radar-near-light"
+    "title": "回放·来车接近（光边）"
    },
    {
     "file": "gen/screens/320x480/replay-radar-near.png",
@@ -401,12 +451,12 @@
    {
     "file": "gen/screens/320x480/replay-shift-easier-light.png",
     "name": "replay-shift-easier-light",
-    "title": "replay-shift-easier-light"
+    "title": "回放·建议换轻档（光边）"
    },
    {
     "file": "gen/screens/320x480/replay-shift-harder-light.png",
     "name": "replay-shift-harder-light",
-    "title": "replay-shift-harder-light"
+    "title": "回放·建议换重档（光边）"
    },
    {
     "file": "gen/screens/320x480/replay-tunnel-dr.png",

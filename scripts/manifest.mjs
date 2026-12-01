@@ -16,12 +16,16 @@ const svgTitle = name => {
 const other = {
   '18-end-ride': '骑行摘要', '20-data-6': '数据页·6 格', '21-menu': '菜单', '22-battery-3': '电量 3%',
   '23-storage-stopped': '存储写满，记录已停止', '24-map-osm-day': '地图·OSM 矢量（白天）',
+  '25-turn-card-night': '转向卡片（夜间）', '26-climb-night': '爬坡页（夜间）', '27-data-6-night': '数据页·6 格（夜间）',
+  '28-status-searching': '状态栏·搜星中', '29-status-lost-hr-off': '状态栏·定位丢失、心率断开',
   '30-light-power-z4': '光边·功率区间 Z4', '31-light-turn-left': '光边·左转', '32-light-shift-up': '光边·建议换重档',
   '33-light-radar-fast': '光边·来车快速接近', '34-light-night': '光边·夜间',
   'replay-030s-data': '回放·30 秒', 'replay-120s-map': '回放·地图', 'replay-120s-light': '回放·光边',
   'replay-end-laps': '回放·圈数', 'replay-offroute': '回放·偏航', 'replay-radar-near': '回放·来车接近',
   'replay-radar-fast': '回放·来车快速接近', 'replay-tunnel-dr': '隧道·航位推算',
-  'replay-tunnel-rejoined': '隧道·出口重新定位',
+  'replay-tunnel-rejoined': '隧道·出口重新定位', 'replay-radar-near-light': '回放·来车接近（光边）',
+  'replay-radar-fast-light': '回放·来车快速接近（光边）', 'replay-shift-easier-light': '回放·建议换轻档（光边）',
+  'replay-shift-harder-light': '回放·建议换重档（光边）',
 };
 const screens = {};
 for (const size of ['240x320', '320x480']) {
@@ -31,12 +35,13 @@ for (const size of ['240x320', '320x480']) {
   });
 }
 
-// The parts the page drives; a renamed part in an enclosure model fails here, not silently on the page.
+// The parts the page cannot do without; a renamed one fails here, not silently on the page. Other parts (lens, windows,
+// back cover, mount) are optional, so a reworked enclosure with fewer or new parts still builds.
 for (const s of ['28', '35']) {
   const glb = readFileSync(join(out, `device-${s}.glb`));
   const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'));
   const names = new Set(json.nodes.map(n => n.name));
-  const need = ['front_shell', 'back_cover', 'light_block', 'nameplate', 'screen', 'lens'];
+  const need = ['light_block', 'nameplate', 'screen'];
   const missing = need.filter(n => !names.has(n));
   if (missing.length) { console.error(`device-${s}.glb lacks`, missing.join(', ')); process.exit(1); }
 }

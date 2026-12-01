@@ -2,7 +2,8 @@
 # Regenerate site/gen/ from an openride checkout. Everything in site/gen/ comes from here; nothing there is edited by hand.
 #   OPENRIDE=../openride-wt/integrate scripts/gen.sh          (default OPENRIDE: ../openride)
 # Needs the openride toolchain (.toolchain/env.sh): KiCad 9 (kicad-cli + its Python), InteractiveHtmlBom, Emscripten,
-# cmake + ninja, node. Steps can be skipped: SKIP="wasm board" scripts/gen.sh
+# clang + cmake + ninja (simulator), node, Chrome or Edge (poster). Steps can be skipped: SKIP="wasm board" scripts/gen.sh
+# Sources other than the checkout: ENCLOSURE=<dir with 28/assembly.glb and 35/assembly.glb>, APP_SHOTS=<dir of App PNGs>.
 set -euo pipefail
 SITE="$(cd "$(dirname "$0")/.." && pwd)"
 OPENRIDE="$(cd "${OPENRIDE:-$SITE/../openride}" && pwd)"
@@ -19,15 +20,47 @@ w() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
 echo "== light animations"
 cp "$OPENRIDE/docs/design/light-animations.json" "$OUT/light-animations.json"
 
-echo "== enclosures (2.8 and 3.5 inch)"
-rm -f "$OUT/device.glb"
-for s in 28 35; do cp "$OPENRIDE/hardware/enclosure/out/$s/assembly.glb" "$OUT/device-$s.glb"; done
+# The enclosure GLBs are build outputs, not in the openride repository: built here from the checkout's CadQuery
+# source when missing, or taken from ENCLOSURE=<dir with 28/assembly.glb and 35/assembly.glb> (e.g. the assets of a
+# hw-v* release of PathGao/openride, put in that layout).
+ENCLOSURE="${ENCLOSURE:-$OPENRIDE/hardware/enclosure/out}"
+glbs() { [ -s "$ENCLOSURE/28/assembly.glb" ] && [ -s "$ENCLOSURE/35/assembly.glb" ]; }
+if ! glbs && [ "$ENCLOSURE" = "$OPENRIDE/hardware/enclosure/out" ]; then
+  echo "== enclosures: no GLB in $ENCLOSURE, building them (bash hardware/enclosure/build.sh, a few minutes)"
+  bash "$OPENRIDE/hardware/enclosure/build.sh" > "$BUILD/enclosure.log" 2>&1 || { tail -30 "$BUILD/enclosure.log"; exit 1; }
+fi
+if ! glbs; then
+  echo "error: $ENCLOSURE/28/assembly.glb or $ENCLOSURE/35/assembly.glb is missing." >&2
+  echo "  Build them in the openride checkout with  bash hardware/enclosure/build.sh,  or download a hw-v* release's" >&2
+  echo "  enclosure GLBs (gh release download <tag> -R PathGao/openride) into <dir>/28/ and <dir>/35/ as assembly.glb" >&2
+  echo "  and run with ENCLOSURE=<dir>." >&2
+  exit 1
+fi
+echo "== enclosures (2.8 and 3.5 inch) from $ENCLOSURE"
+for s in 28 35; do cp "$ENCLOSURE/$s/assembly.glb" "$OUT/device-$s.glb"; done
 
-echo "== firmware screenshots"
+# The simulator built from this checkout writes the screenshots into build/, so the page never shows pictures older
+# than the firmware it runs. SKIP=shots copies the ones committed in openride instead.
+SHOTS="$OPENRIDE/firmware/sim/screenshots"
+if ! skip shots; then
+  echo "== firmware screenshots (simulator)"
+  cmake -S "$OPENRIDE/firmware/sim" -B "$BUILD/sim" -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Release > "$BUILD/sim-configure.log"
+  cmake --build "$BUILD/sim" --target openride_sim > "$BUILD/sim-build.log" 2>&1 || { tail -30 "$BUILD/sim-build.log"; exit 1; }
+  SHOTS="$BUILD/shots"
+  rm -rf "$SHOTS"; mkdir -p "$SHOTS/320x480"
+  sim() { "$BUILD/sim/openride_sim" "$@" > /dev/null; }
+  for size in 240x320 320x480; do
+    d="$SHOTS"; [ "$size" = 320x480 ] && d="$SHOTS/320x480"
+    sim --size "$size" --shots "$d"
+    sim --size "$size" --replay "$OPENRIDE/firmware/sim/replay/synthetic" --headless --shots "$d"
+    sim --size "$size" --replay "$OPENRIDE/firmware/sim/replay/tunnel" --headless --tunnel --shots "$d"
+  done
+fi
+echo "== firmware screenshots from $SHOTS"
 rm -rf "$OUT/screens"
 mkdir -p "$OUT/screens/240x320" "$OUT/screens/320x480"
-cp "$OPENRIDE"/firmware/sim/screenshots/*.png "$OUT/screens/240x320/"
-cp "$OPENRIDE"/firmware/sim/screenshots/320x480/*.png "$OUT/screens/320x480/"
+cp "$SHOTS"/*.png "$OUT/screens/240x320/"
+cp "$SHOTS"/320x480/*.png "$OUT/screens/320x480/"
 
 if ! skip board; then
   echo "== mainboard 3D and interactive BOM"
@@ -48,12 +81,18 @@ if ! skip wasm; then
   cp "$BUILD/wasm/fw.js" "$BUILD/wasm/fw.wasm" "$BUILD/wasm/fw.data" "$OUT/"
 fi
 
-echo "== Android app screenshots (openride android/screenshots, docs/ANDROID.md)"
+APP_SHOTS="${APP_SHOTS:-$OPENRIDE/android/screenshots}"
+echo "== Android app screenshots from $APP_SHOTS (docs/ANDROID.md)"
 rm -rf "$OUT/app"
 mkdir -p "$OUT/app"
-# settings-disconnected.png is left out: at 66872f1 it is a blank frame taken before the page drew
-for f in settings-light settings-light-2 settings-dark record-light; do cp "$OPENRIDE/android/screenshots/$f.png" "$OUT/app/"; done
+# Every PNG there. settings-disconnected.png is left out: at 66872f1 it is a blank frame taken before the page drew.
+for f in "$APP_SHOTS"/*.png; do [ "$(basename "$f")" = settings-disconnected.png ] || cp "$f" "$OUT/app/"; done
 
 echo "== manifest"
 node "$SITE/scripts/manifest.mjs" "$OPENRIDE" "$OUT"
+
+if ! skip poster; then
+  echo "== hero poster (the first frame of the 3D hero, shown before three.js and the firmware load)"
+  node "$SITE/scripts/poster.mjs" "$SITE"
+fi
 echo "done: $OUT"
