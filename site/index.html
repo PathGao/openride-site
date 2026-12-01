@@ -6,6 +6,7 @@
 <title>OpenRide · 开源码表</title>
 <meta name="description" content="OpenRide 开源自行车码表：三区光边、骑行模型、心情件、高德和 OSM 地图。屏幕和光边由浏览器里运行的真固件驱动。">
 <meta name="theme-color" content="#0E1114">
+<meta name="build" content="__V__">
 <meta property="og:title" content="OpenRide · 开源码表">
 <meta property="og:description" content="三区光边、骑行模型、心情件、高德和 OSM 地图。从电路板到 App 全部开源，浏览器里就能试玩真固件。">
 <meta property="og:image" content="https://pathgao.github.io/openride-site/gen/render/q45-35.webp">
@@ -13,12 +14,12 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" as="image" href="gen/render/hero.webp" fetchpriority="high">
+<link rel="preload" as="image" href="gen/render/hero.webp?v=__V__" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- web fonts do not block the first paint: system fonts first, swapped in when loaded -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=Roboto+Condensed:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=__V__">
 <script>
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
 </script>
@@ -26,7 +27,10 @@
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-  "motion": "https://cdn.jsdelivr.net/npm/motion@14.14.0/+esm"
+  "motion": "https://cdn.jsdelivr.net/npm/motion@14.14.0/+esm",
+  "./js/ver.js": "./js/ver.js?v=__V__", "./js/fw.js": "./js/fw.js?v=__V__", "./js/front.js": "./js/front.js?v=__V__",
+  "./js/next.js": "./js/next.js?v=__V__", "./js/barend.js": "./js/barend.js?v=__V__", "./js/ride.js": "./js/ride.js?v=__V__",
+  "./js/mood.js": "./js/mood.js?v=__V__", "./js/device3d.js": "./js/device3d.js?v=__V__", "./gen/fw.js": "./gen/fw.js?v=__V__"
 } }
 </script>
 </head>
@@ -49,7 +53,7 @@
       <p class="lede">屏幕上方一整块光边：转向、换挡、心率区间，不低头也看得到。从电路板到 App 全部开源。</p>
     </div>
     <div class="dev-stage" id="hero-stage">
-      <img class="poster" src="gen/render/hero.webp" width="1600" height="2000" fetchpriority="high"
+      <img class="poster" src="gen/render/hero.webp?v=__V__" width="1600" height="2000" fetchpriority="high"
            alt="OpenRide 3.5 寸码表：屏幕上方是分三区的光边块，中间是心情件">
     </div>
     <div class="hero-foot">
@@ -70,7 +74,7 @@
       <h2 id="shell-h">两种外壳，一块主板</h2>
       <div class="shell">
         <figure class="shell-view">
-          <img src="gen/render/q45-35.webp" alt="3.5 寸码表斜 45° 视图" loading="lazy" width="1200" height="1500">
+          <img src="gen/render/q45-35.webp?v=__V__" alt="3.5 寸码表斜 45° 视图" loading="lazy" width="1200" height="1500">
         </figure>
         <div>
           <p class="lede small">2.8 寸短壳和 3.5 寸长壳共用一块思澈 SF32LB57 模组主板。北斗加 GPS 双频定位，蓝牙和 ANT+，扬声器。</p>
@@ -80,10 +84,10 @@
         </div>
       </div>
       <div class="views">
-        <figure><img src="gen/render/front-35.webp" alt="正面" loading="lazy"><figcaption>正面</figcaption></figure>
-        <figure><img src="gen/render/side-35.webp" alt="侧面" loading="lazy"><figcaption>侧面</figcaption></figure>
-        <figure><img src="gen/render/back-35.webp" alt="背面" loading="lazy"><figcaption>背面</figcaption></figure>
-        <figure class="wide"><img src="gen/render/exploded-35.webp" alt="拆开" loading="lazy"><figcaption>拆开</figcaption></figure>
+        <figure><img src="gen/render/front-35.webp?v=__V__" alt="正面" loading="lazy"><figcaption>正面</figcaption></figure>
+        <figure><img src="gen/render/side-35.webp?v=__V__" alt="侧面" loading="lazy"><figcaption>侧面</figcaption></figure>
+        <figure><img src="gen/render/back-35.webp?v=__V__" alt="背面" loading="lazy"><figcaption>背面</figcaption></figure>
+        <figure class="wide"><img src="gen/render/exploded-35.webp?v=__V__" alt="拆开" loading="lazy"><figcaption>拆开</figcaption></figure>
       </div>
     </div>
   </section>
@@ -151,7 +155,7 @@
 
   <section id="mood" class="day block" data-toc="心情件" aria-labelledby="mood-h">
     <div class="wrap mood">
-      <figure class="mood-view"><img id="mood-img" src="gen/render/mood-retro.webp" alt="" loading="lazy" width="1000" height="1250"></figure>
+      <figure class="mood-view"><img id="mood-img" src="gen/render/mood-retro.webp?v=__V__" alt="" loading="lazy" width="1000" height="1250"></figure>
       <div>
         <p class="eyebrow">独有设计 03 · 心情件</p>
         <h2 id="mood-h">光边中间，换一块心情</h2>
@@ -268,7 +272,7 @@
           <div class="seg" id="model-views" role="group" aria-label="视角"></div>
           <label class="explode" id="model-explode">拆开 <input type="range" min="0" max="1" step="0.01" value="0"></label>
           <p class="lede small" id="model-note"></p>
-          <p id="model-ibom" hidden><a class="btn" href="gen/ibom.html" target="_blank" rel="noopener">打开主板交互式 BOM</a></p>
+          <p id="model-ibom" hidden><a class="btn" href="gen/ibom.html?v=__V__" target="_blank" rel="noopener">打开主板交互式 BOM</a></p>
         </div>
       </div>
     </div>
@@ -280,6 +284,6 @@
   <p id="foot-src"></p>
   <p>地图数据 © OpenStreetMap 贡献者（ODbL），地图包来自 Mapsforge 项目。交互式 BOM 由 InteractiveHtmlBom（MIT）生成。码表字体 Noto Sans SC、Roboto Condensed（OFL）。3D 用 three.js（MIT），动效用 Motion（MIT）。</p>
 </footer>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=__V__"></script>
 </body>
 </html>

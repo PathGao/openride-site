@@ -10,7 +10,7 @@ export const KEYS = [
 ];
 
 export async function startFirmware({ w = 240, h = 320, replay = true } = {}) {
-  const M = await createFirmware({ locateFile: f => new URL('../gen/' + f, import.meta.url).href, print: () => {}, printErr: () => {} });
+  const M = await createFirmware({ locateFile: f => new URL('../gen/' + f + new URL(import.meta.url).search, import.meta.url).href, print: () => {}, printErr: () => {} });
   const c = (name, ret, args) => M.cwrap(name, ret, args);
   const api = {
     w, h, replay,

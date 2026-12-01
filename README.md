@@ -38,7 +38,7 @@ python scripts/serve.py                                # http://127.0.0.1:8737/
 
 `manifest.json` 记下来源提交，并检查两个外壳模型里都还有页面必需的部件（`light_block`、`nameplate`、`screen`），缺了就失败；其余部件可有可无，拆开动画按各部件前后顺序自动排开，新外壳不用改页面代码。页面按名字取截图、按截图自身尺寸排版，固件界面重做后重跑 `gen.sh` 即可。同一提交重跑，`fw.*` 和 `manifest.json` 不变；`mainboard.glb` 每次导出略有不同，是 kicad-cli 的行为。
 
-生成后提交 `site/gen/`，推到 `main` 就由 `.github/workflows/pages.yml` 部署（仓库设置里 Pages 的来源选 GitHub Actions）。
+生成后提交 `site/gen/`，推到 `main` 就由 `.github/workflows/pages.yml` 部署。部署前 `scripts/stamp.mjs` 把 `index.html` 里的 `__V__` 换成提交号，页面加载的样式、脚本、`gen/` 下的文件都带 `?v=<提交号>`，部署后普通刷新就拿到新内容，不会用浏览器缓存里上一版的 `manifest.json` 去取已经删掉的图（`site/js/ver.js`）（仓库设置里 Pages 的来源选 GitHub Actions）。
 
 ## 视觉与动效
 

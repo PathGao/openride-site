@@ -22,6 +22,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check the generated files are there
         run: for f in manifest.json fw.js fw.wasm fw.data device-28.glb device-35.glb light-animations.json render/hero.webp render/renders.json; do test -s "site/gen/$f"; done
+      - name: Version the files the page loads (a normal reload after a deploy gets the new ones)
+        run: node scripts/stamp.mjs site "${GITHUB_SHA::8}"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

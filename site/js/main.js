@@ -5,6 +5,7 @@ import { setupNext } from './next.js';
 import { drawBarEnds } from './barend.js';
 import { setupRide } from './ride.js';
 import { DESIGNS, drawDesign } from './mood.js';
+import { u } from './ver.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -15,10 +16,12 @@ const press = (el, b) => el.querySelectorAll('button').forEach(x => x.setAttribu
 const loaded = new Promise(r => { if (document.readyState === 'complete') r(); else addEventListener('load', r, { once: true }); });
 
 const [manifest, lightDoc, R] = await Promise.all(['gen/manifest.json', 'gen/light-animations.json', 'gen/render/renders.json']
-  .map(u => fetch(u).then(r => r.json())));
+  .map(p => fetch(u(p)).then(r => r.json())));
+// every file the manifest names, versioned (ver.js)
+for (const list of [...Object.values(manifest.screens), manifest.app || [], manifest.boards || []]) for (const a of list) a.file = u(a.file);
 const src = manifest.openride;
 $('#foot-src').textContent = `页面内容由脚本从 openride 仓库 ${src.branch} 分支 ${src.commit.slice(0, 7)}（${src.date.slice(0, 10)}）的构建产物生成，码表图由外壳模型渲染。`;
-const FRONT = { '35': ['gen/render/front-35.webp', R['front-35']], '28': ['gen/render/front-28.webp', R['front-28']] };
+const FRONT = { '35': [u('gen/render/front-35.webp'), R['front-35']], '28': [u('gen/render/front-28.webp'), R['front-28']] };
 document.documentElement.style.setProperty('--front-ratio', R['front-35'].w / R['front-35'].h);
 
 // ---------- section index and header theme, from the scroll position ----------
@@ -93,7 +96,7 @@ three.then(async ({ Device3D, HERO_POSE }) => {
   heroView.view = new Device3D($('#hero-stage'), { widen: 2.4 });
   heroView.view.setPose(HERO_POSE);
   watch($('#hero-stage'), heroView);
-  await Promise.all([fwReady, heroView.view.load('gen/device-35.glb')]);
+  await Promise.all([fwReady, heroView.view.load(u('gen/device-35.glb'))]);
   heroView.view.setNameplate('#D3CFC7');
   heroView.view.setScreen(hero.frame());
   heroView.view.render();
@@ -179,7 +182,7 @@ const flat = $('#mood-flat');
 function showDesign(d, b) {
   press($('#mood-designs'), b);
   const img = $('#mood-img');
-  img.src = `gen/render/mood-${d.id}.webp`; img.alt = `心情件「${d.name}」装在码表上`;
+  img.src = u(`gen/render/mood-${d.id}.webp`); img.alt = `心情件「${d.name}」装在码表上`;
   $('#mood-name').textContent = d.name;
   $('#mood-desc').textContent = d.desc;
   drawDesign(flat, d);
@@ -301,8 +304,8 @@ bindKeyboard(() => sim, () => simOn.visible);
 
 // ---------- 3D models: the two shells and every board with a 3D view ----------
 const MODELS = [
-  { id: 'shell-35', name: '外壳 3.5 寸', glb: 'gen/device-35.glb', shell: true, note: '3.5 寸长壳。光边块和心情件挂在内壳外面；拆开看内外两层外壳和里面的主板、电池。' },
-  { id: 'shell-28', name: '外壳 2.8 寸', glb: 'gen/device-28.glb', shell: true, note: '2.8 寸短壳，光边块和 3.5 寸一样，机身短一截。' },
+  { id: 'shell-35', name: '外壳 3.5 寸', glb: u('gen/device-35.glb'), shell: true, note: '3.5 寸长壳。光边块和心情件挂在内壳外面；拆开看内外两层外壳和里面的主板、电池。' },
+  { id: 'shell-28', name: '外壳 2.8 寸', glb: u('gen/device-28.glb'), shell: true, note: '2.8 寸短壳，光边块和 3.5 寸一样，机身短一截。' },
   ...(manifest.boards || []).map(b => ({ id: b.file, name: b.title, glb: b.file,
     note: b.file.includes('mainboard') ? '主板：思澈 SF32LB57 模组版，元件已摆好，还没有布线，所以看不到走线。两种外壳共用这一块。' : `${b.title}，由 kicad-cli 从 openride 的 hardware 目录导出。` })),
 ];
