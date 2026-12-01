@@ -47,8 +47,12 @@ for (const s of ['28', '35']) {
 }
 
 // App screenshots (openride android/screenshots), in reading order
-const appTitles = { 'settings-light': '码表设置（连着演示码表）',
-  'settings-light-2': '码表设置（往下翻）', 'settings-dark': '码表设置（深色主题）', 'record-light': '录骑行数据' };
+const appTitles = {
+  '01-home-light': '首页', '01-home-dark': '首页（夜间）', '08-routes-ready-light': '路线规划', '08-routes-ready-dark': '路线规划（夜间）',
+  '04-home-navigating-light': '骑行中·导航', '04-home-navigating-dark': '骑行中·导航（夜间）',
+  '11-ride-detail-light': '单次骑行详情', '11-ride-detail-dark': '单次骑行详情（夜间）',
+  '16-offline-maps-light': '离线地图', '16-offline-maps-dark': '离线地图（夜间）', '18-settings-light': '设置', '18-settings-dark': '设置（夜间）',
+  'settings-light': '码表设置（连着演示码表）', 'settings-light-2': '码表设置（往下翻）', 'settings-dark': '码表设置（深色主题）', 'record-light': '录骑行数据' };
 const order = Object.keys(appTitles);
 const rank = n => (order.indexOf(n) + 1 || order.length + 1);
 const app = readdirSync(join(out, 'app')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4))

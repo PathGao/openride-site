@@ -88,8 +88,13 @@ APP_SHOTS="${APP_SHOTS:-$OPENRIDE/android/screenshots}"
 echo "== Android app screenshots from $APP_SHOTS (docs/ANDROID.md)"
 rm -rf "$OUT/app"
 mkdir -p "$OUT/app"
-# Every PNG there. settings-disconnected.png is left out: at 66872f1 it is a blank frame taken before the page drew.
-for f in "$APP_SHOTS"/*.png; do [ "$(basename "$f")" = settings-disconnected.png ] || cp "$f" "$OUT/app/"; done
+# The screens the page shows, each in the light and the dark theme (the App's numbered screenshots). A folder with
+# none of them (the older naming) is copied whole, except settings-disconnected.png, a blank frame at 66872f1.
+APP_PICK="01-home 08-routes-ready 04-home-navigating 11-ride-detail 16-offline-maps 18-settings"
+for n in $APP_PICK; do for t in light dark; do [ -f "$APP_SHOTS/$n-$t.png" ] && cp "$APP_SHOTS/$n-$t.png" "$OUT/app/"; done; done
+if [ -z "$(ls -A "$OUT/app")" ]; then
+  for f in "$APP_SHOTS"/*.png; do [ "$(basename "$f")" = settings-disconnected.png ] || cp "$f" "$OUT/app/"; done
+fi
 
 echo "== manifest"
 node "$SITE/scripts/manifest.mjs" "$OPENRIDE" "$OUT"

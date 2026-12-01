@@ -472,20 +472,52 @@
  },
  "app": [
   {
-   "file": "gen/app/settings-light.png",
-   "title": "码表设置（连着演示码表）"
+   "file": "gen/app/01-home-light.png",
+   "title": "首页"
   },
   {
-   "file": "gen/app/settings-light-2.png",
-   "title": "码表设置（往下翻）"
+   "file": "gen/app/01-home-dark.png",
+   "title": "首页（夜间）"
   },
   {
-   "file": "gen/app/settings-dark.png",
-   "title": "码表设置（深色主题）"
+   "file": "gen/app/08-routes-ready-light.png",
+   "title": "路线规划"
   },
   {
-   "file": "gen/app/record-light.png",
-   "title": "录骑行数据"
+   "file": "gen/app/08-routes-ready-dark.png",
+   "title": "路线规划（夜间）"
+  },
+  {
+   "file": "gen/app/04-home-navigating-light.png",
+   "title": "骑行中·导航"
+  },
+  {
+   "file": "gen/app/04-home-navigating-dark.png",
+   "title": "骑行中·导航（夜间）"
+  },
+  {
+   "file": "gen/app/11-ride-detail-light.png",
+   "title": "单次骑行详情"
+  },
+  {
+   "file": "gen/app/11-ride-detail-dark.png",
+   "title": "单次骑行详情（夜间）"
+  },
+  {
+   "file": "gen/app/16-offline-maps-light.png",
+   "title": "离线地图"
+  },
+  {
+   "file": "gen/app/16-offline-maps-dark.png",
+   "title": "离线地图（夜间）"
+  },
+  {
+   "file": "gen/app/18-settings-light.png",
+   "title": "设置"
+  },
+  {
+   "file": "gen/app/18-settings-dark.png",
+   "title": "设置（夜间）"
   }
  ],
  "boards": [

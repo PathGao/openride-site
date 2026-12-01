@@ -217,9 +217,21 @@ function showAll(size) {
 }
 showAll(MAIN);
 for (const b of $$('#screens-size button')) b.addEventListener('click', () => { press($('#screens-size'), b); showAll(b.dataset.s); });
-$('#app-panel').innerHTML = manifest.app?.length
-  ? `<p class="lede small">安卓 App 当前版本在模拟器（Android 14）里的截图，连的是 App 内置的演示码表。App 正在按组件重做，截图会随 openride 更新。</p><div class="shots app-shots">${manifest.app.map(a => `<figure><img src="${a.file}" alt="${a.title}" loading="lazy" width="1080" height="2400"><figcaption>${a.title}</figcaption></figure>`).join('')}</div>`
-  : '<p class="lede small">App 截图还没有生成。</p>';
+// App: each screen in the light and the dark theme side by side (pairs by the file name's -light / -dark ending)
+{
+  const pairs = [];
+  for (const a of manifest.app || []) {
+    const key = a.file.replace(/-(light|dark)\.png$/, '');
+    let p = pairs.find(x => x.key === key);
+    if (!p) pairs.push(p = { key, title: a.title.replace(/（夜间）$/, ''), shots: [] });
+    p.shots.push(a);
+  }
+  const img = a => `<img src="${a.file}" alt="${a.title}" loading="lazy" width="1080" height="2400">`;
+  $('#app-panel').innerHTML = pairs.length
+    ? `<p class="lede small">安卓 App 新界面，在模拟器（Android 14）里截的，白天和夜间两套主题，和码表一样白天 C、夜间 B。</p>
+       <div class="app-grid">${pairs.map(p => `<figure class="app-card"><div class="app-pair">${p.shots.map(img).join('')}</div><figcaption>${p.title}</figcaption></figure>`).join('')}</div>`
+    : '<p class="lede small">App 截图还没有生成。</p>';
+}
 
 // ---------- plugins: the two global light rules, checked by the firmware ----------
 const BAD = { 1: '一秒内闪超过 3 次', 2: '红蓝交替闪烁' };

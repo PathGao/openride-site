@@ -92,9 +92,14 @@ function where(v, cam, w, h) {
     zones: zones.map(([x, y]) => [r(x), r(y)]), leds: leds.map(([x, y]) => [r(x), r(y)]), block: { x: r(e0[0]), y: r(Math.min(e0[1], e1[1])), w: r(e1[0] - e0[0]), h: r(Math.abs(e1[1] - e0[1])) } };
 }
 
-// ---------- bar-end modules: simple solids of revolution, sizes as openride ROADMAP (bar-end module) ----------
-// The whole end face lights up except the button in its centre; the end cap is no wider than the bar.
+// ---------- handlebars with the bar-end module (openride ROADMAP, bar-end module) ----------
+// Shapes after common bars: a flat bar like the Race Face Chester 31.8 (740 mm, 9 deg back, 5 deg up, 31.8 mm clamp
+// tapering to 22.2 mm, lock-on grips) and a road drop bar like the Zipp Service Course 70 (420 mm, 31.8 mm clamp,
+// 70 mm reach, 128 mm drop, 23.8 mm at the bar end, taped). Units: mm x MM. x to the rider's right, y up, z toward
+// the rider. The bar-end module's whole end face lights up except the button in its centre; its cap is no wider than
+// the bar end.
 const MM = 0.01, CAP_L = 7, BTN = 8;
+const V = (x, y, z) => new THREE.Vector3(x * MM, y * MM, z * MM);
 function glowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d').createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -102,68 +107,114 @@ function glowTexture() {
   const x = c.getContext('2d'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-function tapeTexture() {
+function stripes(base, line, rep) {
   const c = document.createElement('canvas'); c.width = c.height = 64;
-  const x = c.getContext('2d'); x.fillStyle = '#2C2824'; x.fillRect(0, 0, 64, 64);
-  x.strokeStyle = '#3B352F'; x.lineWidth = 10;
-  for (let i = -64; i < 128; i += 22) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 3); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, 64, 64);
+  x.strokeStyle = line; x.lineWidth = 9;
+  for (let i = -64; i < 128; i += 21) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const M = {
-  tube: new THREE.MeshStandardMaterial({ color: '#30363C', metalness: 0.55, roughness: 0.38 }),
-  cap: new THREE.MeshStandardMaterial({ color: '#4A535C', roughness: 0.6 }),   // dark, so the lit face reads as the light
+  bar: new THREE.MeshStandardMaterial({ color: '#2B3036', metalness: 0.55, roughness: 0.35 }),
+  grip: new THREE.MeshStandardMaterial({ color: '#1E2226', roughness: 0.9 }),
+  ring: new THREE.MeshStandardMaterial({ color: '#3A424A', metalness: 0.6, roughness: 0.35 }),
+  cap: new THREE.MeshStandardMaterial({ color: '#4A535C', roughness: 0.6 }),
   btn: new THREE.MeshStandardMaterial({ color: '#3A444E', roughness: 0.5 }),
   on: new THREE.MeshStandardMaterial({ color: '#FFB000', emissive: '#FF9F00', emissiveIntensity: 1.1, roughness: 0.6, toneMapped: false }),
   off: new THREE.MeshStandardMaterial({ color: '#8C7650', roughness: 0.55 }),
 };
-// a bar along x; ends: { l, r } each undefined (open, cut), false (plug, dark) or true (plug, lit)
-function bar({ od, tape = 0, cap }, len, ends) {
-  const g = new THREE.Group(), cyl = (r, l, m, seg = 64) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, seg), m); o.rotation.z = Math.PI / 2; return o; };
-  g.add(cyl(od / 2 * MM, len * MM, M.tube));
-  if (tape) { M.tape ||= new THREE.MeshStandardMaterial({ map: tapeTexture(), roughness: 0.95 }); g.add(cyl((od / 2 + tape) * MM, (len - 1) * MM, M.tape)); }
-  for (const [side, lit] of Object.entries(ends)) {
-    if (lit === undefined) continue;
-    const d = side === 'l' ? -1 : 1, x = d * len / 2 * MM;
-    const c = cyl(cap / 2 * MM, CAP_L * MM, M.cap); c.position.x = x + d * CAP_L / 2 * MM; g.add(c);
-    const face = new THREE.Mesh(new THREE.RingGeometry(BTN / 2 * MM, (cap / 2 - 0.5) * MM, 64), lit ? M.on : M.off);
-    face.rotation.y = d * Math.PI / 2; face.position.x = x + d * (CAP_L + 0.05) * MM; g.add(face);
-    const btn = cyl(BTN / 2 * MM, 1.2 * MM, M.btn); btn.position.x = x + d * (CAP_L + 0.6) * MM; g.add(btn);
-    if (lit) {
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: (M.glow ||= glowTexture()), blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-      sp.scale.setScalar(cap * 2.4 * MM); sp.position.x = x + d * (CAP_L + 3) * MM; sp.userData.glow = true; g.add(sp);
-    }
+// a straight piece from a to b (scene units), radius ra at a and rb at b (mm)
+function piece(a, b, ra, rb, m) {
+  const d = new THREE.Vector3().subVectors(b, a), o = new THREE.Mesh(new THREE.CylinderGeometry(rb * MM, ra * MM, d.length(), 48), m);
+  o.position.copy(a).addScaledVector(d, 0.5);
+  o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  return o;
+}
+const ball = (p, r, m) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r * MM, 32, 16), m); o.position.copy(p); return o; };
+// the bar-end module at end point p, facing outward along unit vector n, in a bar end of radius r
+function plug(g, p, n, r, lit) {
+  const cap = r - 0.1;
+  g.add(piece(p, p.clone().addScaledVector(n, CAP_L * MM), cap, cap, M.cap));
+  const face = new THREE.Mesh(new THREE.RingGeometry(BTN / 2 * MM, (cap - 0.5) * MM, 48), lit ? M.on : M.off);
+  face.position.copy(p).addScaledVector(n, (CAP_L + 0.05) * MM);
+  face.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+  g.add(face);
+  g.add(piece(p.clone().addScaledVector(n, CAP_L * MM), p.clone().addScaledVector(n, (CAP_L + 1.2) * MM), BTN / 2, BTN / 2, M.btn));
+  if (lit) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: (M.glow ||= glowTexture()), blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    sp.scale.setScalar(cap * 5 * MM); sp.position.copy(p).addScaledVector(n, (CAP_L + 4) * MM); sp.userData.glow = true; g.add(sp);
   }
-  return g;
+  return face.position.clone();
+}
+// flat bar: clamp section, taper, then each side swept back 9 deg and up 5 deg, lock-on grip, bar end at the grip's end
+function flatBar(ends) {
+  const g = new THREE.Group(), faces = {};
+  g.add(piece(V(-40, 0, 0), V(40, 0, 0), 15.9, 15.9, M.bar));
+  for (const s of [-1, 1]) {
+    const k = s > 0 ? 'r' : 'l';
+    g.add(piece(V(s * 40, 0, 0), V(s * 95, 0, 0), 15.9, 11.1, M.bar));
+    const back = THREE.MathUtils.degToRad(9), up = THREE.MathUtils.degToRad(5);
+    const dir = new THREE.Vector3(s * Math.cos(back) * Math.cos(up), Math.sin(up), Math.sin(back) * Math.cos(up)).normalize();
+    const b0 = V(s * 95, 0, 0), b1 = b0.clone().addScaledVector(dir, 275 * MM), gr = b1.clone().addScaledVector(dir, -135 * MM);
+    g.add(ball(b0, 11.1, M.bar), piece(b0, b1, 11.1, 11.1, M.bar));
+    g.add(piece(gr, b1.clone().addScaledVector(dir, -5 * MM), 15.5, 15.5, M.grip));                 // grip
+    g.add(piece(gr.clone().addScaledVector(dir, -6 * MM), gr, 16.4, 16.4, M.ring));                   // inner lock ring
+    g.add(piece(b1.clone().addScaledVector(dir, -5 * MM), b1, 16.4, 16.4, M.ring));                   // outer lock ring
+    if (ends[k] !== undefined) faces[k] = plug(g, b1, dir, 11.1, ends[k]);
+  }
+  return { g, faces };
+}
+// road drop bar: clamp, taper, taped tops, the drop curving forward and down, the end opening toward the rider
+function dropBar(ends) {
+  const g = new THREE.Group(), faces = {};
+  M.tape ||= new THREE.MeshStandardMaterial({ map: stripes('#2C2824', '#3B352F', [40, 1]), roughness: 0.95 });
+  g.add(piece(V(-45, 0, 0), V(45, 0, 0), 15.9, 15.9, M.bar));
+  for (const s of [-1, 1]) {
+    const k = s > 0 ? 'r' : 'l';
+    g.add(piece(V(s * 45, 0, 0), V(s * 95, 0, 0), 15.9, 11.9, M.bar));
+    const path = new THREE.CatmullRomCurve3([V(s * 95, 0, 0), V(s * 160, 0, 0), V(s * 198, 0, -12), V(s * 210, -2, -45),
+      V(s * 210, -14, -70), V(s * 210, -48, -80), V(s * 210, -95, -66), V(s * 210, -122, -30), V(s * 210, -128, 6), V(s * 210, -128, 40)]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(path, 160, 11.9 * MM, 40), M.bar));
+    const taped = new THREE.CatmullRomCurve3(path.getPoints(200).slice(30, 197));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(taped, 160, 14.2 * MM, 40), M.tape));
+    if (ends[k] !== undefined) faces[k] = plug(g, V(s * 210, -128, 40), new THREE.Vector3(0, 0, 1), 11.9, ends[k]);
+  }
+  return { g, faces };
 }
 function barEnds(renderer) {
   const sc = new THREE.Scene();
   sc.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  sc.environmentIntensity = 0.7;
+  sc.environmentIntensity = 0.8;
   const key = new THREE.DirectionalLight(0xfff1e0, 1.6); key.position.set(2, 3, 4);
   sc.add(key, new THREE.AmbientLight(0x404050, 0.6));
-  const shoot = (obj, name, w, h, rot, fill = 0.9) => {
-    // fit to the solid parts; the glow sprites may spill over the frame edge
-    const glows = obj.children.filter(o => o.userData.glow);
-    glows.forEach(o => obj.remove(o));
-    sc.add(obj); obj.rotation.set(rot[0], rot[1], 0); obj.updateMatrixWorld(true);
+  // camera along dirFrom from the model's centre, framing the solid parts; glow sprites may spill over the edge
+  const shoot = ({ g, faces }, name, w, h, dirFrom, fill = 0.9) => {
+    const glows = []; g.traverse(o => { if (o.userData.glow) glows.push(o); });
+    glows.forEach(o => g.remove(o));
+    sc.add(g); g.updateMatrixWorld(true);
     renderer.setPixelRatio(1); renderer.setSize(w, h, false);
-    const b = new THREE.Box3().setFromObject(obj), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
-    const cam = new THREE.PerspectiveCamera(30, w / h, 0.001, 50), t = Math.tan(THREE.MathUtils.degToRad(15));
-    cam.position.set(c.x, c.y, Math.max(s.y / 2 / t, s.x / 2 / t / (w / h)) / fill + s.z / 2); cam.lookAt(c);
-    glows.forEach(o => obj.add(o));
+    const cam = new THREE.PerspectiveCamera(30, w / h, 0.001, 50);
+    const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3());
+    const dir = new THREE.Vector3(...dirFrom).normalize();
+    // pull back until every corner of the box is inside the frame
+    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map(i => new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z));
+    for (let d = 0.2; d < 40; d *= 1.03) {
+      cam.position.copy(c).addScaledVector(dir, d); cam.lookAt(c); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+      if (corners.every(p => { const q = p.clone().project(cam); return Math.abs(q.x) < fill && Math.abs(q.y) < fill; })) break;
+    }
+    glows.forEach(o => g.add(o));
     renderer.render(sc, cam);
     renders[name] = renderer.domElement.toDataURL('image/webp', 0.9);
-    const ends = [-1, 1].map(d => { const q = new THREE.Vector3(d * (150 + CAP_L) * MM, 0, 0).applyMatrix4(obj.matrixWorld).project(cam); return [(q.x + 1) / 2, (1 - q.y) / 2]; });
-    sc.remove(obj);
-    return { w, h, ends };
+    const px = p => { const q = p.clone().project(cam); return [(q.x + 1) / 2, (1 - q.y) / 2]; };
+    sc.remove(g);
+    return { w, h, ends: ['l', 'r'].filter(k => faces[k]).map(k => px(faces[k])) };
   };
-  // the cards: the end of a flat bar and of a taped drop bar, lit, seen towards the end face
-  const FLAT = { od: 22.2, cap: 22.0 }, DROP = { od: 23.8, cap: 23.6, tape: 2.5 };
-  shoot(bar(FLAT, 70, { r: true }), 'barend-flat', 1000, 640, [0.3, -0.95], 0.75);
-  shoot(bar(DROP, 70, { r: true }), 'barend-drop', 1000, 640, [0.3, -0.95], 0.75);
-  // the accessories drawing: a 300 mm length of flat bar with both bar ends, dark, left lit, right lit, both lit
+  // the cards: both bars, right end lit, seen so the bar's shape and the lit end face both show
+  shoot(flatBar({ l: false, r: true }), 'barend-flat', 1200, 720, [0.55, 0.45, 0.7], 0.92);
+  shoot(dropBar({ l: false, r: true }), 'barend-drop', 1200, 720, [0.9, 0.35, 0.8], 0.92);
+  // the accessories drawing: the flat bar from the rider's side above, ends dark, left lit, right lit, both lit
   for (const [n, l, r] of [['off', false, false], ['l', true, false], ['r', false, true], ['lr', true, true]])
-    info.bar = shoot(bar(FLAT, 300, { l, r }), `bar-${n}`, 1600, 240, [0.25, 0], 0.9);   // where the two end faces are
+    info.bar = shoot(flatBar({ l, r }), `bar-${n}`, 1600, 320, [0, 0.8, 1], 0.96);   // where the two end faces are
 }
 
 try {
