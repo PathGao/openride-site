@@ -14,7 +14,7 @@ const elev = d => { for (let i = 1; i < ROUTE.length; i++) if (d <= ROUTE[i][0])
   const [a, ea] = ROUTE[i - 1], [b, eb] = ROUTE[i]; return ea + (eb - ea) * (d - a) / (b - a); } return ROUTE.at(-1)[1]; };
 const gradeAt = d => (elev(Math.min(LEN, d + 0.05)) - elev(Math.max(0, d - 0.05))) / 1;   // m per 100 m = %
 // How the rider rides it: steady on the flat, pushing on the climb, soft-pedalling down.
-const effort = g => g < -1 ? [70, 95] : g < 1.5 ? [195, 90] : g < 5 ? [235, 84] : g < 8 ? [290, 74] : [320, 66];
+const effort = g => g < -1 ? [110, 108] : g < 1.5 ? [195, 90] : g < 5 ? [235, 84] : g < 8 ? [290, 74] : [320, 66];
 
 // grade colours as on the device (visual.md 2.2): <3 % Z3 green, 3-6 Z4, 6-9 Z5, 9-12 Z6, >=12 Z7
 const gradeZone = g => g < 3 ? 3 : g < 6 ? 4 : g < 9 ? 5 : g < 12 ? 6 : 7;
@@ -56,13 +56,13 @@ const CELLS = `
   <div class="cell wide" id="c-wbal"><div><div class="k"><span>W′bal 无氧储备</span></div><div class="v"><span>--</span><small>kJ</small></div><div class="bar-w"><div></div></div></div></div>
   <div class="cell wide" id="c-shift"><div><div class="k"><span>换挡建议</span></div><p class="adv">--</p></div><div class="mini" id="ride-edge"></div></div>`;
 
-export function setupRide({ inView, getHero, front }) {
+export function setupRide({ inView, getHero, getLight, front }) {
   $('#profile').innerHTML = profileSvg();
   $('#ride-cells').innerHTML = CELLS;
   const out = { visible: false, front: new DeviceFront($('#ride-edge'), front[1], { src: front[0], crop: true, alt: '码表光边' }), ready };
   inView($('#model'), () => { out.visible = true; return () => { out.visible = false; }; }, { amount: 0 });
 
-  let table = null, pos = 0, lastDir = 0;
+  let table = null, pos = 0, lastDir = 0, shiftTimer = 0;
   const N = 240;
   // ride the whole route once with a fresh model; the sliders then start again from full W'bal
   function ready(hero) {
@@ -101,7 +101,13 @@ export function setupRide({ inView, getHero, front }) {
     $('#c-wbal').style.setProperty('--c', w < 0.25 ? Z(5) : 'transparent');
     $('#c-shift .adv').textContent = r.dir === 1 ? '换重档' : r.dir === 2 ? '换轻档' : '当前档合适';
     // the light edge shows the advice when it changes, as on the device
-    if (r.dir && r.dir !== lastDir && out.visible) getHero()?.light(r.dir === 1 ? 'shift_up' : 'shift_down', '');
+    // the thumbnail plays the advice's own animation (light-animations.json) over and over while it holds, and goes
+    // dark when the advice is to stay in gear
+    if (r.dir !== lastDir) {
+      clearInterval(shiftTimer);
+      const id = r.dir === 1 ? 'shift_up' : r.dir === 2 ? 'shift_down' : null;
+      if (id) { const go = () => getLight()?.light(id, ''); go(); shiftTimer = setInterval(go, 2600); }
+    }
     lastDir = r.dir;
   }
   const posIn = $('#ride-pos');

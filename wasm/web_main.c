@@ -204,10 +204,10 @@ EMSCRIPTEN_KEEPALIVE const char *web_agents_md(void)
     return agents_md_write(buf, sizeof buf, &info) ? buf : "";
 }
 
-/* §9 safety checks on an animation as a plugin would submit it: 0 = accepted, else LIGHT_BAD_* bits. */
+/* The two global light safety rules (at most 3 flashes per second, no red-blue alternation): 0 = ok, else LIGHT_BAD_* bits. */
 EMSCRIPTEN_KEEPALIVE int web_light_validate(const char *id)
 {
     for (int i = 0; i < LIGHT_N_ALL; i++)
-        if (light_anims[i].id && !strcmp(light_anims[i].id, id)) return (int)light_validate(&light_anims[i], true);
+        if (light_anims[i].id && !strcmp(light_anims[i].id, id)) return (int)light_validate(&light_anims[i]);
     return -1;
 }

@@ -35,7 +35,7 @@
 <header class="bar" data-theme="night">
   <a class="brand" href="#hero" aria-label="OpenRide 首页"><span class="dot" aria-hidden="true"></span>OpenRide</a>
   <button type="button" class="toc-btn" popovertarget="toc-sheet" aria-label="目录">目录</button>
-  <a class="btn pill" href="https://github.com/PathGao/openride">GitHub</a>
+  <a class="gh" href="https://github.com/PathGao/openride"><svg class="gh-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 </header>
 <!-- section index: a short line per section on the left (desktop), a popover list from the header button (phone) -->
 <nav class="toc" id="toc" aria-label="本页目录"></nav>
@@ -70,33 +70,38 @@
       <h2 id="shell-h">两种外壳，一块主板</h2>
       <div class="shell">
         <figure class="shell-view">
-          <img id="shell-img" src="gen/render/q45-35.webp" alt="3.5 寸码表斜 45° 视图" loading="lazy" width="1200" height="1500">
+          <img src="gen/render/q45-35.webp" alt="3.5 寸码表斜 45° 视图" loading="lazy" width="1200" height="1500">
         </figure>
         <div>
-          <div class="seg" id="shell-views" role="group" aria-label="视角"></div>
           <p class="lede small">2.8 寸短壳和 3.5 寸长壳共用一块思澈 SF32LB57 模组主板。北斗加 GPS 双频定位，蓝牙和 ANT+，扬声器。</p>
           <p class="lede small">内外两层外壳：电子件全封在内壳里，防水只靠内壳。光边块和心情件挂在外面，换件不用开壳。</p>
-          <p class="fine" id="shell-note">外壳还在改：底边斜面、矩形心情件、导光柱、背面透气孔。这里的图都由外壳模型渲染，模型更新后重新生成。</p>
+          <p class="fine" id="shell-note">外壳还在改：底边斜面、矩形心情件、导光柱、背面透气孔。这里的图都由外壳模型渲染，模型更新后重新生成。可以转动的模型在页面最后的「3D 模型」。</p>
           <div class="sizes" id="shell-sizes"></div>
         </div>
+      </div>
+      <div class="views">
+        <figure><img src="gen/render/front-35.webp" alt="正面" loading="lazy"><figcaption>正面</figcaption></figure>
+        <figure><img src="gen/render/side-35.webp" alt="侧面" loading="lazy"><figcaption>侧面</figcaption></figure>
+        <figure><img src="gen/render/back-35.webp" alt="背面" loading="lazy"><figcaption>背面</figcaption></figure>
+        <figure class="wide"><img src="gen/render/exploded-35.webp" alt="拆开" loading="lazy"><figcaption>拆开</figcaption></figure>
       </div>
     </div>
   </section>
 
   <section id="edge" class="night block" data-toc="光边" aria-labelledby="edge-h">
-    <div class="wrap edge">
-      <div>
-        <p class="eyebrow">独有设计 01 · 三区光边</p>
-        <h2 id="edge-h">余光就能看懂</h2>
-        <p class="lede small">光边块背后两道挡光筋分出左肩、中区、右肩。点一项，右边的码表用固件的光边引擎播一遍。</p>
-        <ol class="steps" id="edge-steps"></ol>
-      </div>
-      <div class="edge-front" id="edge-front"></div>
-    </div>
     <div class="wrap">
-      <h3 class="h3">全部光边动画</h3>
-      <p class="lede small">定义来自 <code>docs/design/light-animations.json</code>。也可以直接点码表光边的左肩、中区、右肩。</p>
-      <div class="edge-list" id="edge-list"></div>
+      <p class="eyebrow">独有设计 01 · 三区光边</p>
+      <h2 id="edge-h">余光就能看懂</h2>
+      <p class="lede small">光边块背后两道挡光筋分出左肩、中区、右肩。点一项，码表用固件的光边引擎播一遍；码表在本节里一直留在屏幕上。</p>
+      <div class="edge">
+        <div class="edge-sticky"><div class="edge-front" id="edge-front"></div></div>
+        <div class="edge-controls">
+          <ol class="steps" id="edge-steps"></ol>
+          <h3 class="h3">全部光边动画</h3>
+          <p class="lede small">定义来自 <code>docs/design/light-animations.json</code>。也可以直接点码表光边的左肩、中区、右肩。</p>
+          <div class="edge-list" id="edge-list"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -185,8 +190,9 @@
     <div class="wrap two">
       <div>
         <p class="eyebrow">插件</p>
-        <h2 id="plugins-h">能写数据格、能发提醒，碰不到无线和电源</h2>
-        <p class="lede small">手机上的任何 App 按公开协议就能往码表送数据格和提醒。码表端插件以后跑在 WASM 沙盒里，它申请的光边动画要过检查：只能用中区、不能超长、不能红蓝爆闪。检查器已经写在固件里。</p>
+        <h2 id="plugins-h">插件开放全部固件接口</h2>
+        <p class="lede small">手机上的任何 App 按公开协议就能往码表送数据格和提醒。码表端插件能用固件的全部接口，不做权限限制；固件本身也全部开源，想改什么都可以自己改、自己编译。</p>
+        <p class="lede small">只有光边动画要过两条全局安全规则，对官方动画和插件一视同仁：每秒不超过 3 闪，不红蓝交替。下面两个按钮把动画交给固件里的检查。</p>
         <div class="btn-row">
           <button type="button" data-plugin="plugin_tire_low">胎压低（插件示例）</button>
           <button type="button" data-plugin="plugin_police">红蓝爆闪</button>
@@ -197,9 +203,27 @@
     </div>
   </section>
 
+  <section id="screens" class="day block" data-toc="全部页面" aria-labelledby="screens-h">
+    <div class="wrap">
+      <p class="eyebrow">码表界面</p>
+      <h2 id="screens-h">全部页面</h2>
+      <p class="lede small">模拟器里同一份固件画出的每一页，两种屏各一套。</p>
+      <div class="seg" id="screens-size" role="group" aria-label="屏幕尺寸"><button type="button" aria-pressed="true" data-s="320x480">3.5 寸</button><button type="button" aria-pressed="false" data-s="240x320">2.8 寸</button></div>
+      <div class="shots grid" id="all-shots"></div>
+    </div>
+  </section>
+
+  <section id="app" class="day block" data-toc="App" aria-labelledby="app-h">
+    <div class="wrap">
+      <p class="eyebrow">手机 App</p>
+      <h2 id="app-h">App</h2>
+      <div id="app-panel"></div>
+    </div>
+  </section>
+
   <div class="dusk" aria-hidden="true"></div>
 
-  <section id="next" class="night block" data-toc="Next Stage" aria-labelledby="next-h">
+  <section id="next" class="night block" data-toc="下一阶段" aria-labelledby="next-h">
     <div class="wrap">
       <p class="eyebrow">Next Stage <span class="tag">下一阶段 · 尚未开始</span></p>
       <h2 id="next-h">把堵扩展件和配件联动</h2>
@@ -220,41 +244,32 @@
 
   <section id="play" class="night block" data-toc="试玩" aria-labelledby="play-h">
     <div class="wrap">
-      <p class="eyebrow">试玩与拆开看</p>
+      <p class="eyebrow">试玩</p>
       <h2 id="play-h">在浏览器里按码表的键</h2>
-      <div class="tabs" role="tablist" id="deep-tabs" aria-label="试玩与资料">
-        <button role="tab" aria-selected="true" aria-controls="p-sim" id="t-sim" data-tab="sim">码表模拟器</button>
-        <button role="tab" aria-selected="false" aria-controls="p-board" id="t-board" data-tab="board" tabindex="-1">主板</button>
-        <button role="tab" aria-selected="false" aria-controls="p-screens" id="t-screens" data-tab="screens" tabindex="-1">全部页面</button>
-        <button role="tab" aria-selected="false" aria-controls="p-app" id="t-app" data-tab="app" tabindex="-1">App</button>
+      <p class="lede small">屏幕上跑的是和首屏同一份 WebAssembly 固件，独立运行。点码表旁边的按钮就是按那个键，长按也有效。键盘：Esc 返回、↑ ↓ 翻页、Enter 开始·确认、← 自定义键（码表在屏幕上时有效）。</p>
+      <div class="play" id="play-dev"></div>
+      <div class="play-opts">
+        <label>屏幕 <select id="sim-size"><option value="320x480">3.5 寸</option><option value="240x320">2.8 寸</option></select></label>
+        <label>数据 <select id="sim-src"><option value="1">回放骑行</option><option value="0">样例数字</option></select></label>
+        <label>配色 <select id="sim-scheme"><option value="0">自动</option><option value="1">白天</option><option value="2">夜间</option></select></label>
       </div>
-      <div class="tab" role="tabpanel" id="p-sim" aria-labelledby="t-sim" data-panel="sim">
-        <div class="sim">
-          <div class="sim-dev" id="sim-dev"></div>
-          <div class="sim-ctl">
-            <label>屏幕 <select id="sim-size"><option value="320x480">3.5 寸 320×480</option><option value="240x320">2.8 寸 240×320</option></select></label>
-            <label>数据 <select id="sim-src"><option value="1">回放一段骑行</option><option value="0">样例数字</option></select></label>
-            <label>配色 <select id="sim-scheme"><option value="0">自动</option><option value="1">白天</option><option value="2">夜间</option></select></label>
-            <div class="keys" id="sim-keys"></div>
-            <p class="fine">键盘：Esc 返回、↑ ↓ 翻页、Enter 开始·确认、← 自定义键（模拟器在屏幕上时有效）。和首屏是同一份 WebAssembly 固件，独立运行。</p>
-          </div>
+    </div>
+  </section>
+
+  <section id="models" class="night block" data-toc="3D 模型" aria-labelledby="models-h">
+    <div class="wrap">
+      <p class="eyebrow">3D 模型</p>
+      <h2 id="models-h">外壳和电路板，拖动转着看</h2>
+      <p class="lede small">外壳来自 openride 的 CadQuery 图纸，电路板由 kicad-cli 从 KiCad 工程导出。拖动旋转，滚轮或双指缩放。</p>
+      <div class="seg" id="model-pick" role="group" aria-label="选择模型"></div>
+      <div class="models">
+        <div class="model-stage" id="model-stage"></div>
+        <div class="model-side">
+          <div class="seg" id="model-views" role="group" aria-label="视角"></div>
+          <label class="explode" id="model-explode">拆开 <input type="range" min="0" max="1" step="0.01" value="0"></label>
+          <p class="lede small" id="model-note"></p>
+          <p id="model-ibom" hidden><a class="btn" href="gen/ibom.html" target="_blank" rel="noopener">打开主板交互式 BOM</a></p>
         </div>
-      </div>
-      <div class="tab" role="tabpanel" id="p-board" aria-labelledby="t-board" data-panel="board" hidden>
-        <div class="board">
-          <div class="dev-stage wide" id="board-stage"></div>
-          <div>
-            <p class="lede small" id="board-note"></p>
-            <p><a class="btn" href="gen/ibom.html" target="_blank" rel="noopener">打开交互式 BOM</a></p>
-          </div>
-        </div>
-      </div>
-      <div class="tab" role="tabpanel" id="p-screens" aria-labelledby="t-screens" data-panel="screens" hidden>
-        <div class="seg" id="screens-size" role="group" aria-label="屏幕尺寸"><button type="button" aria-pressed="true" data-s="320x480">3.5 寸</button><button type="button" aria-pressed="false" data-s="240x320">2.8 寸</button></div>
-        <div class="shots grid" id="all-shots"></div>
-      </div>
-      <div class="tab" role="tabpanel" id="p-app" aria-labelledby="t-app" data-panel="app" hidden>
-        <div id="app-panel"></div>
       </div>
     </div>
   </section>

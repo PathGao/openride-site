@@ -54,10 +54,15 @@ const rank = n => (order.indexOf(n) + 1 || order.length + 1);
 const app = readdirSync(join(out, 'app')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4))
   .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map(n => ({ file: `gen/app/${n}.png`, title: appTitles[n] || n }));
 
+// boards with a 3D view (scripts/gen.sh board step), for the 3D section
+const BOARDS = [['mainboard', '主板'], ['a35', '3.5 寸屏转接板'], ['a28', '2.8 寸屏转接板'], ['devkit-bridge', '开发板桥接板']];
+const boards = BOARDS.filter(([f]) => existsSync(join(out, `${f}.glb`))).map(([f, title]) => ({ file: `gen/${f}.glb`, title }));
+
 const manifest = {
   openride: { commit: git('rev-parse', 'HEAD'), date: git('log', '-1', '--format=%cI'), branch: git('rev-parse', '--abbrev-ref', 'HEAD') },
   screens,
   app,
+  boards,
   has: { wasm: existsSync(join(out, 'fw.wasm')), board: existsSync(join(out, 'mainboard.glb')), ibom: existsSync(join(out, 'ibom.html')),
          app: app.length > 0 },
 };

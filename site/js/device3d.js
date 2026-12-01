@@ -14,10 +14,12 @@ const cache = {};
 const load = url => (cache[url] ||= new GLTFLoader().loadAsync(url));
 
 // Shell finish per part (the export carries flat colours only).
+// Light matte plastic body; the keys and the mount a step darker so they read against it. The light block keeps its
+// smoke grey (edgeU.base).
 const FINISH = {
-  front_shell: { color: '#2b2e34', roughness: 0.55, metalness: 0.05 }, back_cover: { color: '#202226', roughness: 0.6 },
+  front_shell: { color: '#E4E2DD', roughness: 0.78 }, back_cover: { color: '#D9D6D0', roughness: 0.8 },
   nameplate: { roughness: 0.4 }, board: { roughness: 0.5 }, battery: { roughness: 0.35, metalness: 0.6 },
-  plunger: { color: '#3a3d44', roughness: 0.5 }, mount: { color: '#1a1c1f', roughness: 0.7 },
+  plunger: { color: '#A9A6A0', roughness: 0.7 }, mount: { color: '#BDB9B2', roughness: 0.8 },
 };
 
 // Light block: the colour of each fragment is the 12 logical positions blended along the edge (light.md §11 soft light).
@@ -66,7 +68,7 @@ function edgeLut(geo) {
 
 // Parts that move together when the device comes apart: the board with its components, the screen adapter with its
 // components, the five key plungers. Every other node is its own part, so a reworked enclosure needs no list here.
-const group = k => /^part_|^board$/.test(k) ? 'board' : /^adp_|^adapter$/.test(k) ? 'adapter' : /^plunger/.test(k) ? 'plunger' : k;
+const group = k => /^part_|^board$/.test(k) ? 'board' : /^adp_|^adapter$/.test(k) ? 'adapter' : /^plunger|^key_K/.test(k) ? 'plunger' : k;
 
 export class Device3D {
   // interactive: drag to orbit, wheel to zoom. Without it the pose comes only from setPose (the scroll story).
@@ -93,7 +95,6 @@ export class Device3D {
       this.controls.enablePan = false;
       this.controls.minDistance = 1.2;
       this.controls.maxDistance = 6;
-      this.camera.position.set(1.5, 0.2, 3.9);
     }
     const key = new THREE.DirectionalLight(0xfff1e0, 1.6); key.position.set(2, 3, 4);
     const rim = new THREE.DirectionalLight(0xff8a00, 0.9); rim.position.set(-3, 1, -2);
@@ -123,7 +124,7 @@ export class Device3D {
       const key = name.replace(/_\d+$/, '');
       this.parts[key] = o;
       const src = o.material;
-      const fin = FINISH[key] || FINISH[src.name] || { roughness: 0.6 };
+      const fin = FINISH[key] || FINISH[group(key)] || FINISH[src.name] || { roughness: 0.6 };
       o.material = new THREE.MeshStandardMaterial({ color: fin.color ? new THREE.Color(fin.color) : src.color, roughness: fin.roughness, metalness: fin.metalness || 0, flatShading: true });
       o.userData.base = o.position.clone();
       o.userData.part = group(key);
@@ -289,12 +290,16 @@ export class GlbView {
     this.camera = new THREE.PerspectiveCamera(35, 1, 0.001, 100);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
+    this.loads = 0;
     new ResizeObserver(() => this.resize()).observe(el);
     this.resize();
   }
   async load(url) {
+    const gen = ++this.loads;   // only the latest request is shown
     const gltf = await load(url);
-    const root = gltf.scene;
+    if (gen !== this.loads) return this;
+    if (this.root) this.scene.remove(this.root);
+    const root = this.root = gltf.scene;
     const box = new THREE.Box3().setFromObject(root), dims = box.getSize(new THREE.Vector3()), size = dims.length();
     root.position.sub(box.getCenter(new THREE.Vector3()));
     this.scene.add(root);

@@ -74,8 +74,8 @@ export function bindKeyboard(getApi, active) {
 }
 
 // On-screen keys: press and hold works (long press is a different action on the device).
-export function keyButtons(el, getApi) {
-  for (const k of KEYS) {
+export function keyButtons(el, getApi) { for (const k of KEYS) el.append(keyButton(k, getApi)); }
+export function keyButton(k, getApi) {
     const b = document.createElement('button');
     b.type = 'button';
     b.innerHTML = `<span>${k.label}</span><small>${k.sub}</small>`;
@@ -84,6 +84,5 @@ export function keyButtons(el, getApi) {
     b.addEventListener('pointerup', up);
     b.addEventListener('pointerleave', up);
     b.addEventListener('pointercancel', up);
-    el.append(b);
-  }
+    return b;
 }

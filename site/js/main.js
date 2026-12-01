@@ -1,5 +1,5 @@
 import { animate, inView, stagger } from 'motion';
-import { startFirmware, bindKeyboard, keyButtons } from './fw.js';
+import { startFirmware, bindKeyboard, keyButton, KEYS } from './fw.js';
 import { DeviceFront } from './front.js';
 import { setupNext } from './next.js';
 import { drawBarEnds } from './barend.js';
@@ -12,28 +12,44 @@ const RM = document.documentElement.classList.contains('rm');   // prefers-reduc
 // visible while any part of el is on screen
 const watch = (el, obj) => inView(el, () => { obj.visible = true; return () => { obj.visible = false; }; }, { amount: 0 });
 const press = (el, b) => el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+const loaded = new Promise(r => { if (document.readyState === 'complete') r(); else addEventListener('load', r, { once: true }); });
 
 const [manifest, lightDoc, R] = await Promise.all(['gen/manifest.json', 'gen/light-animations.json', 'gen/render/renders.json']
   .map(u => fetch(u).then(r => r.json())));
 const src = manifest.openride;
 $('#foot-src').textContent = `页面内容由脚本从 openride 仓库 ${src.branch} 分支 ${src.commit.slice(0, 7)}（${src.date.slice(0, 10)}）的构建产物生成，码表图由外壳模型渲染。`;
 const FRONT = { '35': ['gen/render/front-35.webp', R['front-35']], '28': ['gen/render/front-28.webp', R['front-28']] };
+document.documentElement.style.setProperty('--front-ratio', R['front-35'].w / R['front-35'].h);
 
-// ---------- section index: a line per section on the left, a popover list on the phone ----------
-const bar = $('.bar'), secs = $$('main > section[data-toc]');
+// ---------- section index and header theme, from the scroll position ----------
+// The current section is the last one whose top has passed 40 % of the window height. Worked out on scroll (one
+// frame at most), not with an observer on a zero-height line, which never reported an intersection.
+const bar = $('.bar'), toc = $('#toc'), secs = $$('main > section[data-toc]');
 const tocLinks = s => `<a href="#${s.id}"><span>${s.dataset.toc}</span></a>`;
-$('#toc').innerHTML = secs.map(tocLinks).join('');
+toc.innerHTML = secs.map(tocLinks).join('');
 $('#toc-sheet nav').innerHTML = secs.map(tocLinks).join('');
 $$('#toc-sheet a').forEach(a => a.addEventListener('click', () => $('#toc-sheet').hidePopover()));
-for (const s of secs) inView(s, () => {   // the section crossing the middle of the screen is the current one
-  $$(`.toc a, .toc-sheet a`).forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + s.id));
-  $$('.toc a[aria-current], .toc-sheet a[aria-current]').forEach(a => a.setAttribute('aria-current', 'location'));
-  $('#toc').dataset.theme = s.classList.contains('day') ? 'day' : 'night';
-}, { margin: '-50% 0px -50% 0px', amount: 0 });
-for (const s of [...secs, $('.foot')])   // the header takes the theme of the section under it
-  inView(s, () => { bar.dataset.theme = s.classList.contains('day') ? 'day' : 'night'; }, { margin: '0px 0px -94% 0px', amount: 0 });
+const themed = [...secs, $('.foot')];
+let current = null, pending = false;
+function track() {
+  pending = false;
+  const line = innerHeight * 0.4;
+  let cur = secs[0];
+  for (const s of secs) if (s.getBoundingClientRect().top <= line) cur = s;
+  if (cur !== current) {
+    current = cur;
+    $$('.toc a, .toc-sheet a').forEach(a => { if (a.hash === '#' + cur.id) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  }
+  const under = s => s.getBoundingClientRect().top <= 30 && s.getBoundingClientRect().bottom > 30;
+  const head = themed.find(under) || cur;
+  bar.dataset.theme = head.classList.contains('day') ? 'day' : 'night';
+  toc.dataset.theme = cur.classList.contains('day') ? 'day' : 'night';
+}
+addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(track); } }, { passive: true });
+addEventListener('resize', track);
+track();
 
-// ---------- hero firmware: replays a ride and drives the 3D device and every light edge on the page ----------
+// ---------- hero firmware: replays a ride and drives the 3D device and the light edge section ----------
 let hero = null, heroBusy = false;
 async function bootHero() {
   heroBusy = true;
@@ -66,20 +82,19 @@ $('#hero-play').addEventListener('click', e => {
 
 // The firmware and the 3D view load after the page, independently: without WebGL the numbers, the light edge, the
 // ride model and the plugin check still work. Until the 3D view is in, the hero shows gen/render/hero.webp.
-const loaded = new Promise(r => { if (document.readyState === 'complete') r(); else addEventListener('load', r, { once: true }); });
 const fwReady = loaded.then(bootHero).then(() => {
   $('#hero-status').textContent = '屏幕和光边由浏览器里运行的真固件驱动，正在 4 倍速回放一段 12 分钟的合成骑行（真实骑行录好后替换）。';
   $('#agents-md').textContent = hero.agentsMd();
   ride.ready(hero);
 });
 fwReady.catch(e => { $('#hero-status').textContent = '固件加载失败：' + e.message; console.error(e); });
-loaded.then(async () => {
-  const { Device3D, HERO_POSE } = await import('./device3d.js');
+const three = loaded.then(() => import('./device3d.js'));
+three.then(async ({ Device3D, HERO_POSE }) => {
   heroView.view = new Device3D($('#hero-stage'), { widen: 2.4 });
   heroView.view.setPose(HERO_POSE);
   watch($('#hero-stage'), heroView);
   await Promise.all([fwReady, heroView.view.load('gen/device-35.glb')]);
-  heroView.view.setNameplate('#FF8A00');
+  heroView.view.setNameplate('#D3CFC7');
   heroView.view.setScreen(hero.frame());
   heroView.view.render();
   const c = $('#hero-stage canvas'), poster = $('#hero-stage .poster');
@@ -88,20 +103,7 @@ loaded.then(async () => {
   hero.light('boot', '');   // the light edge comes on with the firmware's start-up animation
 }).catch(e => console.error('3D:', e));
 
-// ---------- shell: the renders from every side ----------
-const VIEWS = [['q45-35', '斜 45°'], ['front-35', '正面'], ['side-35', '侧面'], ['back-35', '背面'], ['exploded-35', '拆开']];
-VIEWS.forEach(([f, name], i) => {
-  const b = document.createElement('button');
-  b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', i === 0);
-  b.addEventListener('click', () => {
-    press($('#shell-views'), b);
-    const img = $('#shell-img');
-    img.src = `gen/render/${f}.webp`; img.alt = `3.5 寸码表${name}视图`;
-    if (!RM) animate(img, { opacity: [0.3, 1] }, { duration: 0.35 });
-  });
-  $('#shell-views').append(b);
-});
-// the two shells side by side at the same scale, each with a screenshot of its own size
+// ---------- shell: the two shells side by side at the same scale ----------
 for (const [s, name, size] of [['28', '2.8 寸', '240x320'], ['35', '3.5 寸', '320x480']]) {
   const shotFile = manifest.screens[size].find(x => x.name === '04-data-8-night')?.file;
   const fig = document.createElement('figure');
@@ -130,15 +132,21 @@ STEPS.forEach((s, i) => {
   li.querySelectorAll('.zones button').forEach((b, k) => b.addEventListener('click', () => playStep(i, `Z${k + 1}`)));
   stepsEl.append(li);
 });
-function playStep(i, preset) {
+function playStep(i, preset, clicked = true) {
   stepsEl.querySelectorAll(':scope > li').forEach((li, k) => li.toggleAttribute('aria-current', k === i));
   stepsEl.children[i].setAttribute('aria-current', 'step');
   if (STEPS[i].zones) stepsEl.querySelectorAll('.zones button').forEach(b => b.setAttribute('aria-pressed', b.textContent === (preset || STEPS[i].preset)));
   hero?.light(STEPS[i].id, preset || STEPS[i].preset || '');
+  if (clicked) seeDevice();
+}
+// before the device column has stuck, part of it can be below the window: bring all of it in
+function seeDevice() {
+  const r = $('#edge-front').getBoundingClientRect();
+  if (r.top < 56 || r.bottom > innerHeight) $('#edge-front').scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
 }
 const edgeOn = { visible: false };
 watch($('#edge-front'), edgeOn);
-{ const stop = inView($('#edge-front'), () => { fwReady.then(() => playStep(0)); stop(); }, { amount: 0.4 }); }
+{ const stop = inView($('#edge-front'), () => { fwReady.then(() => playStep(0, undefined, false)); stop(); }, { amount: 0.4 }); }
 const edgeFront = new DeviceFront($('#edge-front'), FRONT['35'][1],
   { src: FRONT['35'][0], onZone: z => hero?.light({ L: 'turn_left', C: 'lap', R: 'turn_right' }[z], '') });
 {
@@ -154,15 +162,17 @@ const edgeFront = new DeviceFront($('#edge-front'), FRONT['35'][1],
       b.type = 'button';
       b.textContent = a.name.replace(/（底层）$/, '');
       b.title = a.trigger || '';
-      b.addEventListener('click', () => hero?.light(a.id, ''));
+      b.addEventListener('click', () => { hero?.light(a.id, ''); seeDevice(); });
       g.append(b);
     }
     list.append(g);
   }
 }
 
-// ---------- ride model ----------
-const ride = setupRide({ inView, getHero: () => hero, front: FRONT['35'] });
+// ---------- ride model: its light edge thumbnail runs on a firmware of its own, so only the shift advice shows ----------
+let rideFw = null;
+const ride = setupRide({ inView, getHero: () => hero, getLight: () => rideFw, front: FRONT['35'] });
+fwReady.then(() => startFirmware({ w: 240, h: 320, replay: false })).then(f => { rideFw = f; }).catch(e => console.error(e));
 
 // ---------- mood piece designs ----------
 const flat = $('#mood-flat');
@@ -207,33 +217,54 @@ function showAll(size) {
 }
 showAll(MAIN);
 for (const b of $$('#screens-size button')) b.addEventListener('click', () => { press($('#screens-size'), b); showAll(b.dataset.s); });
+$('#app-panel').innerHTML = manifest.app?.length
+  ? `<p class="lede small">安卓 App 当前版本在模拟器（Android 14）里的截图，连的是 App 内置的演示码表。App 正在按组件重做，截图会随 openride 更新。</p><div class="shots app-shots">${manifest.app.map(a => `<figure><img src="${a.file}" alt="${a.title}" loading="lazy" width="1080" height="2400"><figcaption>${a.title}</figcaption></figure>`).join('')}</div>`
+  : '<p class="lede small">App 截图还没有生成。</p>';
 
-// ---------- plugins ----------
-const BAD = { 1: '一秒内闪得太多', 2: '红蓝交替闪烁', 4: '用了两肩（插件只能用中区）', 8: '一次性动画太长', 16: '循环太快', 32: '亮度超限', 64: '轨道或关键帧太多', 128: '不在插件层' };
+// ---------- plugins: the two global light rules, checked by the firmware ----------
+const BAD = { 1: '一秒内闪超过 3 次', 2: '红蓝交替闪烁' };
 for (const b of $$('[data-plugin]')) b.addEventListener('click', () => {
   const v = $('#plugin-verdict');
   delete v.dataset.ok;
   if (!hero) { v.textContent = '固件还没加载好。'; return; }
   const id = b.dataset.plugin, bad = hero.validate(id);
   if (bad < 0) { v.textContent = `固件里没有动画 ${id}。`; return; }
-  if (bad === 0) { hero.light(id, ''); v.textContent = '通过检查，已在光边上播放（光边一节的码表上能看到）。'; v.dataset.ok = 1; }
-  else v.textContent = '被拒绝：' + Object.entries(BAD).filter(([k]) => bad & k).map(([, t]) => t).join('、') + '。';
+  if (bad === 0) { hero.light(id, ''); v.textContent = '符合两条安全规则，已在光边上播放（光边一节的码表上能看到）。'; v.dataset.ok = 1; }
+  else v.textContent = '不符合安全规则：' + Object.entries(BAD).filter(([k]) => bad & k).map(([, t]) => t).join('、') + '。';
 });
 
 // ---------- next stage ----------
 drawBarEnds($('#barends'));
-const nextDemo = setupNext($('#next-demo'), $$('[data-next]'), FRONT['35'],
+const nextDemo = setupNext($('#next-demo'), $$('[data-next]'), FRONT['35'], R.bar,
   manifest.screens[MAIN].find(s => s.name === '05-map-gaode')?.file);
 { const stop = inView($('#next-demo'), () => { nextDemo('left'); stop(); }, { amount: 0.6 }); }
 
-// ---------- play: tabs, simulator, board, app ----------
-let sim = null, simBusy = false, simDev = null, board = null;
+// ---------- play: the device front with the simulator on its screen and a button beside each key ----------
+const KEY_HINT = { K1: '返回', K2: '上翻', K3: '下翻', K4: '开始·确认', K5: '自定义' };
+let sim = null, simBusy = false, simDev = null;
 const simOn = { visible: false };
 function simDevice(size) {
-  const [w, h] = size.split('x').map(Number);
-  $('#sim-dev').replaceChildren();
-  simDev = new DeviceFront($('#sim-dev'), FRONT[w === 240 ? '28' : '35'][1], { src: FRONT[w === 240 ? '28' : '35'][0], w, h, alt: '码表模拟器' });
-  $('#sim-dev').dataset.size = size;
+  const [w, h] = size.split('x').map(Number), s = w === 240 ? '28' : '35', info = FRONT[s][1];
+  const host = $('#play-dev');
+  host.replaceChildren();
+  host.dataset.size = size;
+  const wrap = document.createElement('div');
+  wrap.className = 'play-device';
+  host.append(wrap);
+  simDev = new DeviceFront(wrap, info, { src: FRONT[s][0], w, h, alt: '码表模拟器' });
+  for (const k of KEYS) {
+    const at = info.keys?.[k.sub];
+    if (!at) continue;
+    const b = keyButton(k, () => sim);
+    b.className = 'pkey';
+    b.innerHTML = `<b>${KEY_HINT[k.sub]}</b><small>${k.sub}</small>`;
+    b.setAttribute('aria-label', `${KEY_HINT[k.sub]}（${k.sub}）`);
+    const side = at[1] > 0.8 ? 'bottom' : at[0] < 0.5 ? 'left' : 'right';
+    b.dataset.side = side;
+    // a left key's button sits outside the left edge (its right side at the device's left), and the other way round
+    b.style.cssText = side === 'bottom' ? `left:${at[0] * 100}%;top:100%` : `top:${at[1] * 100}%;${side === 'left' ? 'right' : 'left'}:100%`;
+    wrap.querySelector('.df').append(b);
+  }
 }
 simDevice(MAIN);
 async function bootSim() {
@@ -252,37 +283,59 @@ async function bootSim() {
 }
 ['#sim-size', '#sim-src'].forEach(s => $(s).addEventListener('change', bootSim));
 $('#sim-scheme').addEventListener('change', e => sim?.scheme(+e.target.value));
-keyButtons($('#sim-keys'), () => sim);
-inView($('#sim-dev'), () => { simOn.visible = true; if (!sim && !simBusy) bootSim().catch(e => console.error(e)); return () => { simOn.visible = false; }; }, { amount: 0 });
+inView($('#play-dev'), () => { simOn.visible = true; if (!sim && !simBusy) bootSim().catch(e => console.error(e)); return () => { simOn.visible = false; }; }, { amount: 0 });
 // Only while the simulator is on screen: elsewhere the arrows and space scroll the page.
 bindKeyboard(() => sim, () => simOn.visible);
 
-$('#board-note').textContent = '主板 3D 视图由 kicad-cli 从 openride 的 hardware/mainboard 导出：思澈 SF32LB57 模组版，元件已摆好，还没有布线，所以看不到走线。两种外壳共用这一块主板。拖动旋转，滚轮缩放。';
-$('#app-panel').innerHTML = manifest.app?.length
-  ? `<p class="lede small">安卓 App 当前版本在模拟器（Android 14）里的截图，连的是 App 内置的演示码表。App 正在按组件重做，截图会随 openride 更新。</p><div class="shots">${manifest.app.map(a => `<figure class="app"><img src="${a.file}" alt="${a.title}" loading="lazy" width="1080" height="2400"><figcaption>${a.title}</figcaption></figure>`).join('')}</div>`
-  : '<p class="lede small">App 截图还没有生成。</p>';
-const tabs = $$('#deep-tabs [role=tab]');
-async function selectTab(t) {
-  tabs.forEach(x => { x.setAttribute('aria-selected', x === t); x.tabIndex = x === t ? 0 : -1; });
-  $$('.tab').forEach(p => (p.hidden = p.dataset.panel !== t.dataset.tab));
-  if (t.dataset.tab === 'board' && !board) {
-    const { GlbView } = await import('./device3d.js');
-    if (board) return;
-    board = { view: new GlbView($('#board-stage')), visible: true };
-    watch($('#board-stage'), board);
-    await board.view.load('gen/mainboard.glb');
+// ---------- 3D models: the two shells and every board with a 3D view ----------
+const MODELS = [
+  { id: 'shell-35', name: '外壳 3.5 寸', glb: 'gen/device-35.glb', shell: true, note: '3.5 寸长壳。光边块和心情件挂在内壳外面；拆开看内外两层外壳和里面的主板、电池。' },
+  { id: 'shell-28', name: '外壳 2.8 寸', glb: 'gen/device-28.glb', shell: true, note: '2.8 寸短壳，光边块和 3.5 寸一样，机身短一截。' },
+  ...(manifest.boards || []).map(b => ({ id: b.file, name: b.title, glb: b.file,
+    note: b.file.includes('mainboard') ? '主板：思澈 SF32LB57 模组版，元件已摆好，还没有布线，所以看不到走线。两种外壳共用这一块。' : `${b.title}，由 kicad-cli 从 openride 的 hardware 目录导出。` })),
+];
+const VIEWS = [['斜 45°', -Math.PI / 4, 0.1, 0], ['正面', 0, 0, 0], ['侧面', -Math.PI / 2, 0, 0], ['背面', Math.PI, 0, 0], ['拆开', -0.75, 0.12, 1]];
+const mv = { visible: false, shell: null, board: null, cur: null };
+watch($('#model-stage'), mv);
+async function pickModel(m, b) {
+  press($('#model-pick'), b);
+  mv.cur = m;
+  $('#model-note').textContent = m.note;
+  $('#model-views').hidden = $('#model-explode').hidden = !m.shell;
+  $('#model-ibom').hidden = !m.glb.includes('mainboard');
+  const { Device3D, GlbView } = await three;
+  if (m.shell) {
+    mv.shell ||= new Device3D(Object.assign($('#model-stage').appendChild(document.createElement('div')), { className: 'mview' }), { interactive: true });
+    await mv.shell.load(m.glb);
+    mv.shell.setNameplate('#D3CFC7');
+  } else {
+    mv.board ||= new GlbView(Object.assign($('#model-stage').appendChild(document.createElement('div')), { className: 'mview' }));
+    await mv.board.load(m.glb);
   }
+  if (mv.cur !== m) return;
+  mv.shell && (mv.shell.el.hidden = !m.shell);
+  mv.board && (mv.board.el.hidden = !!m.shell);
+  (m.shell ? mv.shell : mv.board).resize();
 }
-tabs.forEach((t, i) => {
-  t.addEventListener('click', () => selectTab(t));
-  t.addEventListener('keydown', e => {   // ARIA tabs: arrows move between tabs, Home and End to the ends
-    const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-    if (k === undefined) return;
-    e.preventDefault();
-    const n = tabs[(k + tabs.length) % tabs.length];
-    n.focus(); selectTab(n);
-  });
+MODELS.forEach((m, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = m.name;
+  b.addEventListener('click', () => pickModel(m, b));
+  $('#model-pick').append(b);
 });
+VIEWS.forEach(([name, rotY, rotX, explode], i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', i === 0);
+  b.addEventListener('click', () => {
+    press($('#model-views'), b);
+    $('#model-explode input').value = explode;
+    mv.shell?.setPose({ rotY, rotX, explode });
+    mv.shell?.controls.reset();
+  });
+  $('#model-views').append(b);
+});
+$('#model-explode input').addEventListener('input', e => mv.shell?.setPose({ explode: +e.target.value }));
+{ const stop = inView($('#models'), () => { pickModel(MODELS[0], $('#model-pick button')).then(() => mv.shell.setPose({ rotY: VIEWS[0][1], rotX: VIEWS[0][2], explode: 0 })); stop(); }, { amount: 0 }); }
 
 // ---------- entrances: each block comes in once, lightly ----------
 if (!RM) {
@@ -294,7 +347,7 @@ if (!RM) {
     once(sec, () => animate(els, { opacity: [0, 1], y: [24, 0] }, { duration: 0.6, ease: [0.2, 0.8, 0.2, 1], delay: stagger(0.05) }));
   }
   // devices with screenshots: settle from slightly lower, one after another
-  for (const box of $$('.devices, .sizes')) {
+  for (const box of $$('.devices, .sizes, .views')) {
     const figs = [...box.children];
     figs.forEach(f => f.setAttribute('data-in', ''));
     once(box, () => animate(figs, { opacity: [0, 1], y: [32, 0] }, { type: 'spring', stiffness: 260, damping: 30, delay: stagger(0.07) }));
@@ -312,14 +365,15 @@ function frame(now) {
   if (hero && !heroBusy) {
     if (hero.tick(dt)) bootHero().catch(e => console.error(e));   // replay ended: start over
     const px = hero.edgePx();
-    const img = heroView.visible || edgeOn.visible ? hero.frame() : null;
+    const img = heroView.visible || edgeOn.visible || (mv.visible && mv.cur?.id === 'shell-35') ? hero.frame() : null;
     if (heroView.visible && heroView.view) { heroView.view.setScreen(img); heroView.view.setEdge(px); heroView.view.render(); }
     if (edgeOn.visible) { edgeFront.set(px); edgeFront.setScreen(img); }
-    if (ride.visible) ride.front.set(px);
+    if (mv.visible && mv.cur?.shell && mv.shell) { if (img) mv.shell.setScreen(img); mv.shell.setEdge(px); }
     if (now - lastLive > 250) { lastLive = now; updateLive(); }
   }
+  if (rideFw && ride.visible) { rideFw.tick(dt); ride.front.set(rideFw.edgePx()); }
   if (sim && simOn.visible) { sim.tick(dt); simDev.setScreen(sim.frame()); }
-  if (board?.visible) board.view.render();
+  if (mv.visible) (mv.cur?.shell ? mv.shell : mv.board)?.render();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

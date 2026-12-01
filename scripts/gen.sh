@@ -63,9 +63,12 @@ cp "$SHOTS"/*.png "$OUT/screens/240x320/"
 cp "$SHOTS"/320x480/*.png "$OUT/screens/320x480/"
 
 if ! skip board; then
-  echo "== mainboard 3D and interactive BOM"
-  kicad-cli pcb export glb -f -o "$(w "$OUT/mainboard.glb")" --include-silkscreen --include-soldermask \
-    "$(w "$OPENRIDE/hardware/mainboard/mainboard.kicad_pcb")" | tail -1
+  echo "== boards 3D (mainboard, screen adapters, dev kit bridge) and the mainboard's interactive BOM"
+  for pcb in mainboard/mainboard adapter/a28/a28 adapter/a35/a35 devkit-bridge/devkit-bridge; do
+    [ -f "$OPENRIDE/hardware/$pcb.kicad_pcb" ] || continue
+    kicad-cli pcb export glb -f -o "$(w "$OUT/$(basename "$pcb").glb")" --include-silkscreen --include-soldermask \
+      "$(w "$OPENRIDE/hardware/$pcb.kicad_pcb")" | tail -1
+  done
   "$TC/kicad/bin/python.exe" "$(w "$IBOM_DIR/InteractiveHtmlBom/generate_interactive_bom.py")" --no-browser \
     --dest-dir "$(w "$OUT")" --name-format ibom --dark-mode \
     "$(w "$OPENRIDE/hardware/mainboard/mainboard.kicad_pcb")" 2>&1 | grep -E "Created|ERROR" || true

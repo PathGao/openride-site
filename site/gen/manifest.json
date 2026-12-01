@@ -1,7 +1,7 @@
 {
  "openride": {
-  "commit": "a6b65f3825bf42c2698848b988c68100ec2f7946",
-  "date": "2026-12-01T22:07:48+08:00",
+  "commit": "550c7db3059eccbf522c1f6b6f1908761cbc8d55",
+  "date": "2026-12-01T23:19:39+08:00",
   "branch": "integrate"
  },
  "screens": {
@@ -486,6 +486,24 @@
   {
    "file": "gen/app/record-light.png",
    "title": "录骑行数据"
+  }
+ ],
+ "boards": [
+  {
+   "file": "gen/mainboard.glb",
+   "title": "主板"
+  },
+  {
+   "file": "gen/a35.glb",
+   "title": "3.5 寸屏转接板"
+  },
+  {
+   "file": "gen/a28.glb",
+   "title": "2.8 寸屏转接板"
+  },
+  {
+   "file": "gen/devkit-bridge.glb",
+   "title": "开发板桥接板"
   }
  ],
  "has": {

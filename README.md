@@ -2,14 +2,14 @@
 
 [openride](https://github.com/PathGao/openride) 开源码表的产品体验网站：https://pathgao.github.io/openride-site/
 
-首屏是一台 3D 码表，屏幕和光边由浏览器里运行的真固件驱动（openride 的 `firmware/ui` 和 `firmware/core` 用 Emscripten 编成 WebAssembly）。各节平铺：外壳各角度、三区光边、骑行模型、心情件四款设计、地图、数据、插件、Next Stage 和试玩。左侧悬浮目录（手机上是页头的「目录」按钮）。
+首屏是一台 3D 码表，屏幕和光边由浏览器里运行的真固件驱动（openride 的 `firmware/ui` 和 `firmware/core` 用 Emscripten 编成 WebAssembly）。各节平铺：外壳、三区光边、骑行模型、心情件四款设计、地图、数据、插件、全部页面、App、下一阶段、试玩（整台码表正面，键旁就是按钮）、3D 模型（两种外壳和各块电路板）。左侧悬浮目录随滚动高亮（窄屏收进页头的「目录」按钮）。
 
 ## 目录
 
 | 路径 | 是什么 |
 |---|---|
 | `site/` | 网站本身，GitHub Pages 原样发布这个目录 |
-| `site/gen/` | 生成的文件，不手改：固件 WebAssembly、两种外壳（2.8 寸、3.5 寸）和主板 GLB、交互式 BOM、模拟器截图、App 截图、光边动画定义、码表渲染图 `render/`（正面、斜 45°、侧面、背面、拆开、四款心情件、首屏海报，2x，加 `renders.json` 记正面图里屏幕和光边三区的位置）、`manifest.json`（来源提交） |
+| `site/gen/` | 生成的文件，不手改：固件 WebAssembly、两种外壳（2.8 寸、3.5 寸）GLB、电路板 GLB（主板、两块屏转接板、开发板桥接板）、交互式 BOM、模拟器截图、App 截图、光边动画定义、码表渲染图 `render/`（正面、斜 45°、侧面、背面、拆开、四款心情件、首屏海报、把堵，2x，加 `renders.json` 记正面图里屏幕、光边 12 个灯位、三区和实体键的位置）、`manifest.json`（来源提交） |
 | `wasm/` | 浏览器版固件的入口 `web_main.c` 和 CMake 工程，编译 openride 的源码，不复制 |
 | `scripts/gen.sh` | 从一个 openride 检出重新生成 `site/gen/` |
 | `scripts/render.mjs`、`render.html` | 用无头 Chrome 或 Edge 从外壳 GLB 渲出页面上所有码表图。页面在正面图上按 `renders.json` 叠固件屏幕、截图和光边发光，各处码表外形一致，换外壳重跑即全部更新 |
