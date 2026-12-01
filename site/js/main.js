@@ -224,7 +224,7 @@ for (const b of $$('#screens-size button')) b.addEventListener('click', () => { 
 {
   const pairs = [];
   for (const a of manifest.app || []) {
-    const key = a.file.replace(/-(light|dark)\.png$/, '');
+    const key = a.file.replace(/\?.*$/, '').replace(/-(light|dark)\.png$/, '');
     let p = pairs.find(x => x.key === key);
     if (!p) pairs.push(p = { key, title: a.title.replace(/（夜间）$/, ''), shots: [] });
     p.shots.push(a);
