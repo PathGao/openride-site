@@ -55,8 +55,8 @@ const appTitles = {
   'settings-light': '码表设置（连着演示码表）', 'settings-light-2': '码表设置（往下翻）', 'settings-dark': '码表设置（深色主题）', 'record-light': '录骑行数据' };
 const order = Object.keys(appTitles);
 const rank = n => (order.indexOf(n) + 1 || order.length + 1);
-const app = readdirSync(join(out, 'app')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4))
-  .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map(n => ({ file: `gen/app/${n}.png`, title: appTitles[n] || n }));
+const app = readdirSync(join(out, 'app')).filter(f => /\.(png|webp)$/.test(f)).map(f => f.replace(/\.(png|webp)$/, '.$1').split('.'))
+  .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b)).map(([n, ext]) => ({ file: `gen/app/${n}.${ext}`, title: appTitles[n] || n }));
 
 // boards with a 3D view (scripts/gen.sh board step), for the 3D section
 const BOARDS = [['mainboard', '主板'], ['a35', '3.5 寸屏转接板'], ['a28', '2.8 寸屏转接板'], ['devkit-bridge', '开发板桥接板']];

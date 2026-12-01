@@ -73,5 +73,5 @@ function svgFor(b) {
 
 export function drawBarEnds(host) {
   host.innerHTML = BARS.map(b => `<figure class="barend"><h3>${b.title}</h3><p>${b.text}</p><img class="barend-r" src="${u(`gen/render/barend-${b.id}.webp`)}" alt="${b.title}把堵渲染图：端面整面亮起，中心是按键" width="1000" height="640" loading="lazy">${svgFor(b)}</figure>`).join('') +
-    `<p class="fine" style="grid-column: 1 / -1">上面是 3D 渲染，下面是 1:1 尺寸图（每毫米 ${K} 像素）：左边沿车把剖开，右边从把堵端面看。端面除中心直径 ${BTN} mm 的按键外整面发光。管内的电池、马达和电路板位置是示意，元件还没选型。</p>`;
+    `<p class="fine" style="grid-column: 1 / -1">上面是 3D 渲染，下面是 1:1 尺寸图<span class="desk-only">（每毫米 ${K} 像素）</span>：左边沿车把剖开，右边从把堵端面看。端面除中心直径 ${BTN} mm 的按键外整面发光。管内的电池、马达和电路板位置是示意，元件还没选型。</p>`;
 }

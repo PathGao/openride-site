@@ -95,6 +95,12 @@ for n in $APP_PICK; do for t in light dark; do [ -f "$APP_SHOTS/$n-$t.png" ] && 
 if [ -z "$(ls -A "$OUT/app")" ]; then
   for f in "$APP_SHOTS"/*.png; do [ "$(basename "$f")" = settings-disconnected.png ] || cp "$f" "$OUT/app/"; done
 fi
+# 1080 px wide phone shots, shown about 230 px wide: 480 px webp (2x) when ffmpeg is there, the PNGs otherwise
+if command -v ffmpeg > /dev/null; then
+  for f in "$OUT"/app/*.png; do
+    ffmpeg -loglevel error -y -i "$f" -vf scale=480:-2 -c:v libwebp -quality 85 "${f%.png}.webp" && rm "$f"
+  done
+fi
 
 echo "== manifest"
 node "$SITE/scripts/manifest.mjs" "$OPENRIDE" "$OUT"

@@ -15,10 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="gen/render/hero.webp?v=__V__" fetchpriority="high">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- web fonts do not block the first paint: system fonts first, swapped in when loaded -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=Roboto+Condensed:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" as="font" type="font/woff2" href="fonts/roboto-condensed-latin-700.woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css?v=__V__">
 <script>
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
@@ -79,12 +76,12 @@
         <div>
           <p class="lede small">2.8 寸短壳和 3.5 寸长壳共用一块思澈 SF32LB57 模组主板。北斗加 GPS 双频定位，蓝牙和 ANT+，扬声器。</p>
           <p class="lede small">内外两层外壳：电子件全封在内壳里，防水只靠内壳。光边块和心情件挂在外面，换件不用开壳。</p>
-          <p class="fine" id="shell-note">外壳还在改：底边斜面、矩形心情件、导光柱、背面透气孔。这里的图都由外壳模型渲染，模型更新后重新生成。可以转动的模型在页面最后的「3D 模型」。</p>
+          <p class="fine">可以转动的模型在页面最后的「3D 模型」。</p>
           <div class="sizes" id="shell-sizes"></div>
         </div>
       </div>
       <div class="views">
-        <figure><img src="gen/render/front-35.webp?v=__V__" alt="正面" loading="lazy"><figcaption>正面</figcaption></figure>
+        <figure><img src="gen/render/front-lit-35.webp?v=__V__" alt="正面" loading="lazy"><figcaption>正面</figcaption></figure>
         <figure><img src="gen/render/side-35.webp?v=__V__" alt="侧面" loading="lazy"><figcaption>侧面</figcaption></figure>
         <figure><img src="gen/render/back-35.webp?v=__V__" alt="背面" loading="lazy"><figcaption>背面</figcaption></figure>
         <figure class="wide"><img src="gen/render/exploded-35.webp?v=__V__" alt="拆开" loading="lazy"><figcaption>拆开</figcaption></figure>
@@ -102,7 +99,7 @@
         <div class="edge-controls">
           <ol class="steps" id="edge-steps"></ol>
           <h3 class="h3">全部光边动画</h3>
-          <p class="lede small">定义来自 <code>docs/design/light-animations.json</code>。也可以直接点码表光边的左肩、中区、右肩。</p>
+          <p class="lede small">按场合分组，点开一组再选。也可以直接点码表光边的左肩、中区、右肩。</p>
           <div class="edge-list" id="edge-list"></div>
         </div>
       </div>
@@ -164,7 +161,7 @@
         <p class="mood-name" id="mood-name" aria-live="polite"></p>
         <p class="lede small" id="mood-desc"></p>
         <canvas class="mood-flat" id="mood-flat" width="768" height="256" role="img" aria-label="心情件设计平面图"></canvas>
-        <p class="fine">左边是外壳模型上的效果，下面是这块件的平面图（3:1）。现在的外壳模型里心情件还不是矩形，下一版外壳会改成矩形块，到时重新生成。</p>
+        <p class="fine">左边是装在码表上的效果，下面是这块件的平面图（3:1）。</p>
       </div>
     </div>
   </section>
@@ -184,9 +181,9 @@
       <div>
         <p class="eyebrow">数据</p>
         <h2 id="agent-h">插上电脑，数据直接给 agent 用</h2>
-        <p class="lede small">码表插上电脑就是一个 U 盘：骑行记录有 FIT 和 CSV 两份，根目录有一份固件生成的 <code>AGENTS.md</code>，写清目录、字段、单位和坐标系。右边就是固件生成的原文。</p>
+        <p class="lede small">码表插上电脑就是一个 U 盘：骑行记录有 FIT 和 CSV 两份，根目录有一份固件生成的 <code>AGENTS.md</code>，写清目录、字段、单位和坐标系。右边是它的开头，由浏览器里的固件现场生成。</p>
       </div>
-      <pre class="agents" id="agents-md" tabindex="0" aria-label="固件生成的 AGENTS.md">加载中…</pre>
+      <div class="agents" id="agents-md" aria-label="固件生成的 AGENTS.md">加载中…</div>
     </div>
   </section>
 
@@ -196,14 +193,14 @@
         <p class="eyebrow">插件</p>
         <h2 id="plugins-h">插件开放全部固件接口</h2>
         <p class="lede small">手机上的任何 App 按公开协议就能往码表送数据格和提醒。码表端插件能用固件的全部接口，不做权限限制；固件本身也全部开源，想改什么都可以自己改、自己编译。</p>
-        <p class="lede small">只有光边动画要过两条全局安全规则，对官方动画和插件一视同仁：每秒不超过 3 闪，不红蓝交替。下面两个按钮把动画交给固件里的检查。</p>
+        <p class="lede small">只有光边动画要过两条全局安全规则，对官方动画和插件一视同仁：每秒不超过 3 闪，不红蓝交替。点下面的按钮，右边的码表收到插件发来的提醒和光边动画。</p>
         <div class="btn-row">
           <button type="button" data-plugin="plugin_tire_low">胎压低（插件示例）</button>
           <button type="button" data-plugin="plugin_police">红蓝爆闪</button>
         </div>
         <p class="verdict" id="plugin-verdict" aria-live="polite"></p>
       </div>
-      <div class="devices" id="plugin-shots"></div>
+      <div class="plugin-dev" id="plugin-dev"></div>
     </div>
   </section>
 
@@ -211,9 +208,12 @@
     <div class="wrap">
       <p class="eyebrow">码表界面</p>
       <h2 id="screens-h">全部页面</h2>
-      <p class="lede small">模拟器里同一份固件画出的每一页，两种屏各一套。</p>
+      <p class="lede small">模拟器里同一份固件画出的页面。先看最常用的几页，其余的展开看，两种屏各一套。</p>
+      <div class="devices" id="screens-main"></div>
+      <details class="more"><summary>展开全部页面</summary>
       <div class="seg" id="screens-size" role="group" aria-label="屏幕尺寸"><button type="button" aria-pressed="true" data-s="320x480">3.5 寸</button><button type="button" aria-pressed="false" data-s="240x320">2.8 寸</button></div>
       <div class="shots grid" id="all-shots"></div>
+      </details>
     </div>
   </section>
 
@@ -229,7 +229,7 @@
 
   <section id="next" class="night block" data-toc="下一阶段" aria-labelledby="next-h">
     <div class="wrap">
-      <p class="eyebrow">Next Stage <span class="tag">下一阶段 · 尚未开始</span></p>
+      <p class="eyebrow">下一阶段 <span class="tag">尚未开始</span></p>
       <h2 id="next-h">把堵扩展件和配件联动</h2>
       <p class="lede small">左右把堵各塞一个无线小模块：线性马达震动提醒、可选按键，端面整面发琥珀色光（中心是按键）。就是普通把堵的尺寸，端盖不比车把粗，电池、马达和电路都藏在管里，平把和弯把都能装。下面按 1:1 比例画出，硬件还没做。</p>
       <div class="barends" id="barends"></div>
@@ -240,7 +240,7 @@
         <button type="button" data-next="left">左转</button>
         <button type="button" data-next="right">右转</button>
         <button type="button" data-next="brake">刹车</button>
-        <button type="button" data-next="radar">后方来车</button>
+        <button type="button" data-next="radar">来车快速接近</button>
         <a class="btn" href="https://github.com/PathGao/openride/issues">一起定协议</a>
       </div>
     </div>
@@ -250,7 +250,7 @@
     <div class="wrap">
       <p class="eyebrow">试玩</p>
       <h2 id="play-h">在浏览器里按码表的键</h2>
-      <p class="lede small">屏幕上跑的是和首屏同一份 WebAssembly 固件，独立运行。点码表旁边的按钮就是按那个键，长按也有效。键盘：Esc 返回、↑ ↓ 翻页、Enter 开始·确认、← 自定义键（码表在屏幕上时有效）。</p>
+      <p class="lede small">屏幕上跑的是和首屏同一份 WebAssembly 固件，独立运行。点码表旁边的按钮就是按那个键，长按也有效。<span class="kbd-hint">键盘：Esc 返回、↑ ↓ 翻页、Enter 开始·确认、← 自定义键（码表在屏幕上时有效）。</span></p>
       <div class="play" id="play-dev"></div>
       <div class="play-opts">
         <label>屏幕 <select id="sim-size"><option value="320x480">3.5 寸</option><option value="240x320">2.8 寸</option></select></label>
@@ -280,7 +280,7 @@
 </main>
 
 <footer class="foot night">
-  <p>OpenRide：软件 Apache-2.0，硬件 CERN-OHL-P（LICENSE 文件待加） · <a href="https://github.com/PathGao/openride">源码</a> · <a href="https://github.com/PathGao/openride-site">本站源码</a></p>
+  <p>OpenRide：软件 Apache-2.0，硬件 CERN-OHL-P · <a href="https://github.com/PathGao/openride">源码</a> · <a href="https://github.com/PathGao/openride-site">本站源码</a></p>
   <p id="foot-src"></p>
   <p>地图数据 © OpenStreetMap 贡献者（ODbL），地图包来自 Mapsforge 项目。交互式 BOM 由 InteractiveHtmlBom（MIT）生成。码表字体 Noto Sans SC、Roboto Condensed（OFL）。3D 用 three.js（MIT），动效用 Motion（MIT）。</p>
 </footer>

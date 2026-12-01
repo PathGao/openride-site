@@ -13,7 +13,16 @@ const RM = document.documentElement.classList.contains('rm');   // prefers-reduc
 // visible while any part of el is on screen
 const watch = (el, obj) => inView(el, () => { obj.visible = true; return () => { obj.visible = false; }; }, { amount: 0 });
 const press = (el, b) => el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-const loaded = new Promise(r => { if (document.readyState === 'complete') r(); else addEventListener('load', r, { once: true }); });
+// The firmware starts as soon as this module runs (it does not wait for the load event: that waited for every image
+// and font). three.js starts after the first frame is painted, so the poster paints first.
+const painted = new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+const nextFrame = () => new Promise(r => requestAnimationFrame(r));
+// skip to the given ride time a few ticks per frame, so the page keeps scrolling while it does
+async function skipTo(fw, s) {
+  fw.speed(16);
+  for (let i = 0; i < 400 && fw.rideS() < s; i++) { fw.tick(100); if (i % 40 === 39) await nextFrame(); }
+  fw.speed(4);
+}
 
 const [manifest, lightDoc, R] = await Promise.all(['gen/manifest.json', 'gen/light-animations.json', 'gen/render/renders.json']
   .map(p => fetch(u(p)).then(r => r.json())));
@@ -58,9 +67,7 @@ async function bootHero() {
   heroBusy = true;
   const h = await startFirmware({ w: 320, h: 480, replay: true });
   h.scheme(2);   // night theme: the hero and the light edge section are night sections
-  h.speed(16);   // past the first 20 s of the replay (sensor pop-ups while it starts up)
-  for (let i = 0; i < 400 && h.rideS() < 20; i++) h.tick(100);
-  h.speed(4);
+  await skipTo(h, 20);   // past the start of the replay
   if ($('#hero-play').dataset.paused) h.pause(1);
   if (hero) h.setModelState(hero.modelState()); else h.modelInit(250, 20000, 250, 200);
   hero = h;
@@ -85,13 +92,13 @@ $('#hero-play').addEventListener('click', e => {
 
 // The firmware and the 3D view load after the page, independently: without WebGL the numbers, the light edge, the
 // ride model and the plugin check still work. Until the 3D view is in, the hero shows gen/render/hero.webp.
-const fwReady = loaded.then(bootHero).then(() => {
-  $('#hero-status').textContent = '屏幕和光边由浏览器里运行的真固件驱动，正在 4 倍速回放一段 12 分钟的合成骑行（真实骑行录好后替换）。';
-  $('#agents-md').textContent = hero.agentsMd();
+const fwReady = bootHero().then(() => {
+  $('#hero-status').textContent = '屏幕和光边由浏览器里运行的真固件驱动，正在 4 倍速回放一段 12 分钟的骑行。';
+  showAgentsMd(hero.agentsMd());
   ride.ready(hero);
 });
 fwReady.catch(e => { $('#hero-status').textContent = '固件加载失败：' + e.message; console.error(e); });
-const three = loaded.then(() => import('./device3d.js'));
+const three = painted.then(() => import('./device3d.js'));
 three.then(async ({ Device3D, HERO_POSE }) => {
   heroView.view = new Device3D($('#hero-stage'), { widen: 2.4 });
   heroView.view.setPose(HERO_POSE);
@@ -123,7 +130,7 @@ const STEPS = [
   { id: 'turn_left', preset: '150 m', t: '左转 · 左肩闪', d: '离路口越近闪得越快。不用低头看屏幕，余光就知道往哪拐。' },
   { id: 'turn_right', preset: '150 m', t: '右转 · 右肩闪', d: '每次只亮一侧肩膀，和两肩一起亮的提醒分得开。' },
   { id: 'shift_up', t: '换挡 · 两肩向上流', d: '骑行模型建议换重档时，两肩对称地从下往上流三次；换轻档往下流。' },
-  { id: 'radar_fast', t: '后方来车 · 两肩红闪', d: '雷达报有车快速接近，两肩一起红色快闪，盖过转向。每秒两次，不超过闪光安全上限。' },
+  { id: 'radar_fast', t: '来车快速接近 · 两肩红闪', d: '雷达报有车快速接近，两肩一起红色快闪，盖过转向。每秒两次，不超过闪光安全上限。' },
 ];
 const ZONES = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5', 'Z6', 'Z7'];
 const stepsEl = $('#edge-steps');
@@ -139,7 +146,8 @@ function playStep(i, preset, clicked = true) {
   stepsEl.querySelectorAll(':scope > li').forEach((li, k) => li.toggleAttribute('aria-current', k === i));
   stepsEl.children[i].setAttribute('aria-current', 'step');
   if (STEPS[i].zones) stepsEl.querySelectorAll('.zones button').forEach(b => b.setAttribute('aria-pressed', b.textContent === (preset || STEPS[i].preset)));
-  hero?.light(STEPS[i].id, preset || STEPS[i].preset || '');
+  // with reduced motion the fast red flashing is swapped for the slow amber breathing of 来车接近
+  hero?.light(RM && STEPS[i].id === 'radar_fast' ? 'radar_near' : STEPS[i].id, preset || STEPS[i].preset || '');
   if (clicked) seeDevice();
 }
 // before the device column has stuck, part of it can be below the window: bring all of it in
@@ -157,16 +165,17 @@ const edgeFront = new DeviceFront($('#edge-front'), FRONT['35'][1],
   for (const a of lightDoc.animations) (cats[a.cat] ||= []).push(a);
   for (const [cat, as] of Object.entries(cats)) {
     if (cat === '系统') continue;   // power, pairing, charging: not while riding
-    const g = document.createElement('div');
+    // one closed group per occasion; the navigation group, the most used, starts open
+    const g = document.createElement('details');
     g.className = 'edge-cat';
-    g.innerHTML = `<h3>${cat}</h3>`;
+    g.open = cat === '导航';
+    g.innerHTML = `<summary>${cat}<span>${as.length}</span></summary><div></div>`;
     for (const a of as) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = a.name.replace(/（底层）$/, '');
-      b.title = a.trigger || '';
       b.addEventListener('click', () => { hero?.light(a.id, ''); seeDevice(); });
-      g.append(b);
+      g.querySelector('div').append(b);
     }
     list.append(g);
   }
@@ -197,6 +206,8 @@ DESIGNS.forEach((d, i) => {
   if (i === 0) showDesign(d, b);
 });
 document.fonts?.ready.then(() => drawDesign(flat, DESIGNS.find(d => d.name === $('#mood-name').textContent)));
+// fetch the other designs' pictures once the section is near, so switching shows them at once
+{ const stop = inView($('#mood'), () => { DESIGNS.forEach(d => { new Image().src = u(`gen/render/mood-${d.id}.webp`); }); stop(); }, { margin: '0px 0px 600px 0px', amount: 0 }); }
 
 // ---------- screenshots in the device ----------
 // The page picks shots by name and puts them on the render's screen, so a new firmware or enclosure only needs
@@ -212,7 +223,28 @@ function devices(host, names) {
   }
 }
 devices($('#map-shots'), ['05-map-gaode', '08-turn-card', '24-map-osm-day', '07-map-osm-night']);
-devices($('#plugin-shots'), ['16-alert-plugin', '03-data-8-day']);
+devices($('#screens-main'), ['02-data-4', '03-data-8-day', '04-data-8-night', '05-map-gaode', '08-turn-card', '10-climb', '11-laps', '18-end-ride']);
+
+// AGENTS.md as the firmware writes it: its opening, rendered (headings, paragraphs, tables, lists), the rest on demand
+function showAgentsMd(md) {
+  const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/`([^`]+)`/g, '<code>$1</code>');
+  const blocks = md.trim().split(/\n\s*\n/), html = blocks.map(b => {
+    const lines = b.split('\n');
+    if (/^#{1,6} /.test(b)) { const n = Math.min(4, b.match(/^#+/)[0].length + 2); return `<h${n}>${esc(b.replace(/^#+ /, ''))}</h${n}>`; }
+    if (lines.every(l => l.trim().startsWith('|'))) {
+      const rows = lines.filter(l => !/^\|[\s:|-]+\|$/.test(l.trim())).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => esc(c.trim())));
+      return `<table><thead><tr>${rows[0].map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+    if (lines.every(l => /^\s*[-*] /.test(l))) return `<ul>${lines.map(l => `<li>${esc(l.replace(/^\s*[-*] /, ''))}</li>`).join('')}</ul>`;
+    return `<p>${esc(lines.join(' '))}</p>`;
+  });
+  $('#agents-md').innerHTML = html.slice(0, 5).join('') + (html.length > 5 ? `<details><summary>展开全文</summary>${html.slice(5).join('')}</details>` : '');
+}
+
+// plugins: the hero's firmware receives the plugin's alert and light animation; this device shows its screen and light
+const pluginOn = { visible: false };
+watch($('#plugin-dev'), pluginOn);
+const pluginFront = new DeviceFront($('#plugin-dev'), FRONT['35'][1], { src: FRONT['35'][0], alt: '收到插件提醒的码表' });
 const shot = (s, size) => { const [w, h] = size.split('x');
   return `<figure><img src="${s.file}" alt="${s.title}" loading="lazy" width="${w}" height="${h}"><figcaption>${s.title}</figcaption></figure>`; };
 function showAll(size) {
@@ -224,7 +256,7 @@ for (const b of $$('#screens-size button')) b.addEventListener('click', () => { 
 {
   const pairs = [];
   for (const a of manifest.app || []) {
-    const key = a.file.replace(/\?.*$/, '').replace(/-(light|dark)\.png$/, '');
+    const key = a.file.replace(/\?.*$/, '').replace(/-(light|dark)\.(png|webp)$/, '');
     let p = pairs.find(x => x.key === key);
     if (!p) pairs.push(p = { key, title: a.title.replace(/（夜间）$/, ''), shots: [] });
     p.shots.push(a);
@@ -244,7 +276,11 @@ for (const b of $$('[data-plugin]')) b.addEventListener('click', () => {
   if (!hero) { v.textContent = '固件还没加载好。'; return; }
   const id = b.dataset.plugin, bad = hero.validate(id);
   if (bad < 0) { v.textContent = `固件里没有动画 ${id}。`; return; }
-  if (bad === 0) { hero.light(id, ''); v.textContent = '符合两条安全规则，已在光边上播放（光边一节的码表上能看到）。'; v.dataset.ok = 1; }
+  if (bad === 0) {
+    hero.light(id, '');
+    if (id === 'plugin_tire_low') hero.pluginAlert('胎压低', '后轮 3.1 bar，低于设定的 4.0 bar', 8);
+    v.textContent = '符合两条安全规则：码表弹出插件的提醒，中区按插件的动画闪。'; v.dataset.ok = 1;
+  }
   else v.textContent = '不符合安全规则：' + Object.entries(BAD).filter(([k]) => bad & k).map(([, t]) => t).join('、') + '。';
 });
 
@@ -289,7 +325,7 @@ async function bootSim() {
   sim = null;
   const s = await startFirmware({ w, h, replay: $('#sim-src').value === '1' });
   s.scheme(+$('#sim-scheme').value);
-  if (s.replay) { s.speed(16); for (let i = 0; i < 400 && s.rideS() < 20; i++) s.tick(100); s.speed(4); }   // past the start-up pop-ups
+  if (s.replay) await skipTo(s, 20);   // past the start of the replay
   simDevice(size);
   sim = s;
   simBusy = false;
@@ -349,10 +385,13 @@ VIEWS.forEach(([name, rotY, rotX, explode], i) => {
     $('#model-explode input').value = explode;
     mv.shell?.setPose({ rotY, rotX, explode });
     mv.shell?.controls.reset();
+    fitExplode(explode);
   });
   $('#model-views').append(b);
 });
-$('#model-explode input').addEventListener('input', e => mv.shell?.setPose({ explode: +e.target.value }));
+// the camera backs off as the parts spread, so the exploded view stays inside the stage
+function fitExplode(f) { if (mv.shell) { mv.shell.camera.position.setLength(3.4 + 2.2 * f); mv.shell.controls.update(); mv.shell.dirty = true; } }
+$('#model-explode input').addEventListener('input', e => { mv.shell?.setPose({ explode: +e.target.value }); fitExplode(+e.target.value); });
 { const stop = inView($('#models'), () => { pickModel(MODELS[0], $('#model-pick button')).then(() => mv.shell.setPose({ rotY: VIEWS[0][1], rotX: VIEWS[0][2], explode: 0 })); stop(); }, { amount: 0 }); }
 
 // ---------- entrances: each block comes in once, lightly ----------
@@ -383,14 +422,15 @@ function frame(now) {
   if (hero && !heroBusy) {
     if (hero.tick(dt)) bootHero().catch(e => console.error(e));   // replay ended: start over
     const px = hero.edgePx();
-    const img = heroView.visible || edgeOn.visible || (mv.visible && mv.cur?.id === 'shell-35') ? hero.frame() : null;
+    const img = heroView.visible || edgeOn.visible || pluginOn.visible || (mv.visible && mv.cur?.id === 'shell-35') ? hero.frame() : null;
     if (heroView.visible && heroView.view) { heroView.view.setScreen(img); heroView.view.setEdge(px); heroView.view.render(); }
     if (edgeOn.visible) { edgeFront.set(px); edgeFront.setScreen(img); }
+    if (pluginOn.visible) { pluginFront.set(px); pluginFront.setScreen(img); }
     if (mv.visible && mv.cur?.shell && mv.shell) { if (img) mv.shell.setScreen(img); mv.shell.setEdge(px); }
     if (now - lastLive > 250) { lastLive = now; updateLive(); }
   }
   if (rideFw && ride.visible) { rideFw.tick(dt); ride.front.set(rideFw.edgePx()); }
-  if (sim && simOn.visible) { sim.tick(dt); simDev.setScreen(sim.frame()); }
+  if (sim && simOn.visible) { sim.tick(dt); simDev.setScreen(sim.frame()); simDev.set(sim.edgePx()); }
   if (mv.visible) (mv.cur?.shell ? mv.shell : mv.board)?.render();
   requestAnimationFrame(frame);
 }

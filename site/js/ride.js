@@ -92,8 +92,9 @@ export function setupRide({ inView, getHero, getLight, front }) {
     set('c-power', Math.round(r.p));
     $('#c-power .k i').textContent = r.zone ? `Z${r.zone}` : '--';
     $('#c-power').style.setProperty('--c', r.zone ? Z(r.zone) : 'transparent');
-    set('c-target', Number.isNaN(r.lo) ? '下坡' : `${Math.round(r.lo)}–${Math.round(r.hi)}`);
-    $('#c-target small').hidden = Number.isNaN(r.lo);
+    // downhill the model gives no target: say so rather than show a number
+    set('c-target', Number.isNaN(r.lo) ? '滑行' : `${Math.round(r.lo)}–${Math.round(r.hi)}`);
+    $('#c-target small').textContent = Number.isNaN(r.lo) ? '不设目标' : 'W';
     set('c-speed', (r.v * 3.6).toFixed(1));
     const w = Number.isNaN(r.wbal) ? 0 : Math.max(0, r.wbal / RIDER[1]);
     set('c-wbal', Number.isNaN(r.wbal) ? '--' : (r.wbal / 1000).toFixed(1));

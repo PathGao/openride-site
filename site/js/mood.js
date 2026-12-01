@@ -46,8 +46,8 @@ function cyber(ctx) {
   ctx.beginPath(); ctx.moveTo(W - 20, H - 40); ctx.lineTo(W - 160, H - 40); ctx.lineTo(W - 190, H - 70); ctx.stroke();
   ctx.font = '900 92px "Arial Black", Impact, sans-serif'; ctx.textAlign = 'center';
   ctx.shadowColor = '#00F0FF'; ctx.shadowBlur = 20;
-  ctx.fillStyle = '#FF2BD6'; ctx.fillText('OPENRIDE', W / 2 + 5, 162);
-  ctx.fillStyle = '#00F0FF'; ctx.fillText('OPENRIDE', W / 2 - 4, 158);
+  ctx.fillStyle = '#FF2BD6'; ctx.fillText('OpenRide', W / 2 + 5, 162);
+  ctx.fillStyle = '#00F0FF'; ctx.fillText('OpenRide', W / 2 - 4, 158);
   ctx.shadowBlur = 0; ctx.fillStyle = '#0B0B14';
   const r = rand(7);
   for (let i = 0; i < 7; i++) ctx.fillRect(r() * W, 90 + r() * 80, 60 + r() * 140, 3 + r() * 5);   // glitch cuts

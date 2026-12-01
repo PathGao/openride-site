@@ -3,10 +3,12 @@
 // are comes from gen/render/renders.json, so a new enclosure only needs scripts/gen.sh run again.
 const ZONE_NAMES = ['左肩', '中区', '右肩'];
 const pct = v => `${(v * 100).toFixed(3)}%`;
+const STILL = Array.from({ length: 12 }, (_, i) => (i >= 4 && i < 8 ? [128, 214, 147, 0.8] : [0, 0, 0, 0]));   // centre zone, Z3 green
 
 export class DeviceFront {
   // screen: 'canvas' (firmware frames via setScreen), an image URL, or null for no screen
   // crop: show only the light block (a window on the top of the render)
+  // a still (a screenshot on the screen) shows the centre zone lit, as the device is while riding
   constructor(host, info, { src, screen = 'canvas', alt = 'OpenRide 码表正面', onZone, crop = false, w = 320, h = 480 } = {}) {
     const box = document.createElement('div');
     box.className = 'df';
@@ -16,7 +18,7 @@ export class DeviceFront {
     const shot = screen === 'canvas' ? `<canvas class="df-screen" width="${w}" height="${h}" style="${rect}" aria-hidden="true"></canvas>`
       : screen ? `<img class="df-screen" src="${screen}" alt="${alt}" loading="lazy" width="${w}" height="${h}" style="${rect}">` : '';
     // one glow per light position along the block, sized so neighbours overlap into a band
-    const gw = info.block.w / 5.5;
+    const gw = info.block.w / 3.2;
     box.innerHTML = `<img class="df-body" src="${src}" alt="${screen === 'canvas' || !screen ? alt : ''}" width="${info.w}" height="${info.h}" loading="lazy">` +
       info.leds.map(([x, y]) => `<span class="df-glow" style="left:${pct(x)};top:${pct(y)};width:${pct(gw)}"></span>`).join('') + shot;
     if (onZone) info.zones.forEach(([x, y], k) => {
@@ -40,6 +42,7 @@ export class DeviceFront {
     const c = box.querySelector('canvas.df-screen');
     this.ctx = c?.getContext('2d');
     this.canvas = c;
+    if (screen !== 'canvas') this.set(STILL);
   }
   setScreen(img) {
     if (!this.ctx) return;
@@ -51,7 +54,7 @@ export class DeviceFront {
     px.forEach(([r, g, b, v], i) => {
       const e = this.glows[i];
       if (v > 0.01) e.style.setProperty('--c', `rgb(${r | 0},${g | 0},${b | 0})`);
-      e.style.opacity = Math.min(1, v * 1.4).toFixed(3);
+      e.style.opacity = Math.min(1, v * 3).toFixed(3);
     });
   }
 }

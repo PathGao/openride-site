@@ -27,6 +27,11 @@ async function firmware(w, h) {
   fw.scheme(2);   // night theme, as the hero
   fw.speed(16);
   for (let i = 0; i < 3000 && fw.rideS() < 75; i++) fw.tick(100);   // a minute and a quarter in: real numbers, no banner
+  // a frame without a banner over the data: the navigation banner is road orange across the top of the screen
+  const banner = () => { const d = fw.frame().data; let n = 0;
+    for (let y = 20; y < 100; y++) for (let x = 0; x < w; x += 4) { const i = 4 * (y * w + x); if (d[i] > 200 && d[i + 1] > 90 && d[i + 1] < 180 && d[i + 2] < 80) n++; }
+    return n > 40; };
+  for (let i = 0; i < 300 && banner(); i++) for (let k = 0; k < 10; k++) fw.tick(100);
   fw.light('power_zone', 'Z3');
   for (let i = 0; i < 12; i++) fw.tick(100);
   return fw;
@@ -237,6 +242,7 @@ try {
   let f = ortho(v, 'front-35', { rotY: 0, rotX: 0, explode: 0 });
   info['front-35'] = where(v, f.cam, f.w, f.h);
   lit();
+  ortho(v, 'front-lit-35', { rotY: 0, rotX: 0, explode: 0 });   // the shell section's front view, screen and light on
   ortho(v, 'back-35', { rotY: Math.PI, rotX: 0, explode: 0 });
   ortho(v, 'side-35', { rotY: -Math.PI / 2, rotX: 0, explode: 0 });
   v.setNameplate('#D3CFC7');

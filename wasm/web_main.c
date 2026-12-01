@@ -94,6 +94,7 @@ EMSCRIPTEN_KEEPALIVE int web_init(int w, int h, int replay)
         m.n_laps = 0; m.climb_count = 0;
         ui_layout_default(&m.layout);
         m.nav = UI_NAV_ACTIVE;
+        for (int k = 0; k < UI_SENS_N; k++) m.sens[k] = UI_SENS_UNPAIRED;   /* see web_tick */
     }
     ui_refresh(u);
     return 0;
@@ -109,6 +110,13 @@ EMSCRIPTEN_KEEPALIVE int web_tick(int dt)
         if (!booted && vt > 1500) { ui_boot_done(u, vt); booted = true; ui_refresh(u); }
         if (rp && booted && !paused) {
             ride_ms += (uint32_t)(step * speed);
+            /* The synthetic replay has gaps in its heart rate and power. On the device a gap raises "心率带已断开"
+             * and the like over the data; on the site those banners sat over the numbers in every picture. So
+             * before each step the UI is told the sensors are not paired: whatever the replay then sets starts from
+             * "not paired", which raises no banner, and the data and icons still show what the replay has. */
+            bool seen = false;
+            for (int k = 0; k < UI_SENS_N; k++) if (m.sens[k] != UI_SENS_UNPAIRED) { m.sens[k] = UI_SENS_UNPAIRED; seen = true; }
+            if (seen) ui_refresh(u);
             if (!sim_replay_run(rp, ride_ms / 1000.0, &m, &rec, u, vt)) ended = 1;
         }
         ui_tick(u, vt);
@@ -202,6 +210,12 @@ EMSCRIPTEN_KEEPALIVE const char *web_agents_md(void)
     static char buf[16384];
     agents_md_info_t info = { "fw-v0.1.0", "2026-12-01T08:00:00Z", 3 };
     return agents_md_write(buf, sizeof buf, &info) ? buf : "";
+}
+
+/* A plugin alert card as a phone App would send it (PROTOCOL plugin alert): title, text, shown for display_s. */
+EMSCRIPTEN_KEEPALIVE void web_plugin_alert(const char *title, const char *text, int display_s)
+{
+    ui_plugin_alert(u, 1, UI_ALERT_WARNING, title, text, (uint32_t)display_s, vt);
 }
 
 /* The two global light safety rules (at most 3 flashes per second, no red-blue alternation): 0 = ok, else LIGHT_BAD_* bits. */
