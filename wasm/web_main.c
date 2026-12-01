@@ -126,14 +126,10 @@ EMSCRIPTEN_KEEPALIVE int web_tick(int dt)
 
 EMSCRIPTEN_KEEPALIVE uint16_t *web_fb(void) { return fb; }
 EMSCRIPTEN_KEEPALIVE float *web_edge(void) { return edge_out; }
-EMSCRIPTEN_KEEPALIVE int web_edge_n(void) { return LIGHT_NL; }
 EMSCRIPTEN_KEEPALIVE void web_key(int k, int down) { ui_key(u, (ui_key_t)k, down != 0, vt); }
 EMSCRIPTEN_KEEPALIVE void web_speed(double s) { speed = s; }
 EMSCRIPTEN_KEEPALIVE void web_pause(int p) { paused = p != 0; }
 EMSCRIPTEN_KEEPALIVE double web_ride_s(void) { return ride_ms / 1000.0; }
-EMSCRIPTEN_KEEPALIVE float web_val(int field) { return field >= 0 && field < UI_F_COUNT ? m.val[field] : NAN; }
-EMSCRIPTEN_KEEPALIVE int web_shift(void) { return m.shift; }
-EMSCRIPTEN_KEEPALIVE int web_night(void) { return ui_is_night(u); }
 
 /* Scheme: 0 auto, 1 day, 2 night (the simulator's N key). */
 EMSCRIPTEN_KEEPALIVE void web_scheme(int s) { m.scheme = s; ui_refresh(u); }
@@ -153,14 +149,6 @@ EMSCRIPTEN_KEEPALIVE int web_light(const char *id, const char *preset)
         }
     return -1;
 }
-EMSCRIPTEN_KEEPALIVE void web_light_stop(const char *id)
-{
-    for (int i = 0; i < LIGHT_N_ALL; i++)
-        if (light_anims[i].id && !strcmp(light_anims[i].id, id)) light_stop(&light, i);
-}
-EMSCRIPTEN_KEEPALIVE int web_light_count(void) { return LIGHT_N_ALL; }
-EMSCRIPTEN_KEEPALIVE const char *web_light_id(int i) { return i >= 0 && i < LIGHT_N_ALL ? light_anims[i].id : ""; }
-EMSCRIPTEN_KEEPALIVE const char *web_light_name(int i) { return i >= 0 && i < LIGHT_N_ALL ? light_anims[i].name : ""; }
 
 /* ---- the ride model (core/model.c) on its own, for the interactive section ---- */
 static model_t rm;
@@ -195,7 +183,7 @@ EMSCRIPTEN_KEEPALIVE float *web_model_step(float power, float cadence, float spe
     return rm_out;
 }
 
-/* Field value by layout key (fields.def), NaN when unknown; formatted the way the screen shows it. */
+/* "name	value	unit" of a field by layout key (fields.def), formatted the way the screen shows it; "" when unknown. */
 EMSCRIPTEN_KEEPALIVE const char *web_field(const char *key)
 {
     static char buf[48];

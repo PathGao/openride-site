@@ -209,7 +209,7 @@ export class Device3D {
   }
 
   render(t) {
-    if (this.hero && this.root && !this.dragging) this.root.rotation.y = Math.sin(t / 4000) * 0.18;
+    if (this.hero && this.root) this.root.rotation.y = Math.sin(t / 4000) * 0.18;
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
   }

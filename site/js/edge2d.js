@@ -1,4 +1,4 @@
-// Flat front view of the light edge: 12 logical positions along the top (left shoulder, top, right shoulder),
+// Flat front view of the light edge: 12 logical positions along the top (left shoulder, centre, right shoulder),
 // coloured from the firmware's light engine. Zones are clickable when onZone is given.
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs, parent) => {
@@ -56,7 +56,7 @@ export class Edge2D {
       this.dots.push(el('circle', { cx: x, cy: y, r: 3.2, class: 'e-led' }, svg));
     }
     if (onZone) {
-      const zones = [['L', '左肩', 0, 4], ['C', '顶部', 4, 8], ['R', '右肩', 8, 12]];
+      const zones = [['L', '左肩', 0, 4], ['C', '中区', 4, 8], ['R', '右肩', 8, 12]];
       for (const [z, name, a, b] of zones) {
         const pts = [];
         for (let i = 0; i <= 8; i++) pts.push(along((a + (b - a) * i / 8) / 12).join(','));

@@ -17,15 +17,24 @@
 
 ## 重新生成
 
-需要 openride 的工具链（`openride/.toolchain/env.sh`）：KiCad 9、InteractiveHtmlBom、Emscripten、cmake、ninja、node、安卓模拟器。
+工具都在 openride 的 `.toolchain/` 里，`gen.sh` 会自己读 `.toolchain/env.sh`（默认找旁边的 `../openride`，别处用 `OPENRIDE_TOOLCHAIN=` 指定）。用到的：
+
+| 步骤 | 需要 |
+|---|---|
+| 全部 | node，openride 检出里有 `docs/design/light-animations.json`、`hardware/enclosure/out/assembly.glb`（`hardware/enclosure/build.sh` 生成）、`firmware/sim/screenshots/`（模拟器 `--target screenshots`，见 openride docs/FIRMWARE.md） |
+| `wasm` | `$EMSDK`（Emscripten）、cmake、ninja、`.toolchain/sifli/SiFli-SDK`（LVGL 和 cJSON）、`.toolchain/maps/macau.map` |
+| `board` | KiCad 9（`kicad-cli` 和自带的 Python）、`$IBOM_DIR`（InteractiveHtmlBom） |
+| `app` | 安卓模拟器和名为 `r4probe` 的 AVD（`AVD=` 可换），先在 openride 的 `android/` 里 `./gradlew assembleFossDebug` |
 
 ```sh
 OPENRIDE=../openride-wt/integrate scripts/gen.sh      # 全部，App 截图要几分钟
-SKIP="app board" OPENRIDE=... scripts/gen.sh           # 跳过某几步
+SKIP="app board" OPENRIDE=... scripts/gen.sh           # 跳过某几步，上次生成的结果留着
 python scripts/serve.py                                # http://127.0.0.1:8737/
 ```
 
-生成后提交 `site/gen/`，推到 `main` 就由 `.github/workflows/pages.yml` 部署。
+`manifest.json` 记下来源提交，并检查外壳模型里还有页面要驱动的部件（`front_shell`、`light_edge`、`screen` 等），缺了就失败。同一提交重跑，`fw.*` 和 `manifest.json` 不变；`mainboard.glb` 每次导出略有不同，是 kicad-cli 的行为。
+
+生成后提交 `site/gen/`，推到 `main` 就由 `.github/workflows/pages.yml` 部署（仓库设置里 Pages 的来源选 GitHub Actions）。
 
 ## 许可
 

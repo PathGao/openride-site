@@ -25,7 +25,6 @@ export async function startFirmware({ w = 240, h = 320, replay = true } = {}) {
     field: c('web_field', 'string', ['string']),
     scheme: c('web_scheme', null, ['number']),
     light: c('web_light', 'number', ['string', 'string']),
-    lightStop: c('web_light_stop', null, ['string']),
     validate: c('web_light_validate', 'number', ['string']),
     agentsMd: c('web_agents_md', 'string', []),
     modelInit: c('web_model_init', null, ['number', 'number', 'number', 'number']),
