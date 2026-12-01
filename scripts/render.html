@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- Every picture of the device on the site, rendered from the enclosure GLBs by scripts/render.mjs (headless Chrome).
+     Served from the repository root. Sets window.renders = { name: webp data URL } and window.renderInfo (where the
+     screen and the three light zones are in each front view, as fractions of the image). All at 2x. -->
+<meta charset="utf-8">
+<style>html, body { margin: 0; background: transparent; } #s { width: 10px; height: 10px; }</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<div id="s"></div>
+<script type="module">
+import * as THREE from 'three';
+import { Device3D, HERO_POSE } from '../site/js/device3d.js';
+import { startFirmware } from '../site/js/fw.js';
+import { DESIGNS, drawDesign } from '../site/js/mood.js';
+
+const renders = {}, info = {};
+const OFF = Array.from({ length: 12 }, () => [0, 0, 0, 0]);
+const dark = (w, h) => { const d = new ImageData(w, h); for (let i = 3; i < d.data.length; i += 4) { d.data[i] = 255; d.data[i - 1] = 8; d.data[i - 2] = 7; d.data[i - 3] = 5; } return d; };
+
+async function firmware(w, h) {
+  const fw = await startFirmware({ w, h, replay: true });
+  fw.scheme(2);   // night theme, as the hero
+  fw.speed(16);
+  for (let i = 0; i < 3000 && fw.rideS() < 150; i++) fw.tick(100);   // two and a half minutes in: real numbers
+  fw.light('power_zone', 'Z3');
+  for (let i = 0; i < 12; i++) fw.tick(100);
+  return fw;
+}
+
+function size(v, w, h) {
+  v.renderer.setPixelRatio(1);
+  v.renderer.setSize(w, h, false);
+}
+const grab = (v, cam, name) => { v.renderer.render(v.scene, cam); renders[name] = v.renderer.domElement.toDataURL('image/webp', 0.9); };
+function box(v) { v.pivot.updateMatrixWorld(true); return new THREE.Box3().setFromObject(v.root); }
+
+// Orthographic views share one scale (px per model unit) so the two shells come out at their true relative size.
+let PX = 0;
+function ortho(v, name, pose, { pad = 40 } = {}) {
+  v.setPose(pose);
+  const b = box(v), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+  const w = Math.round(s.x * PX + 2 * pad), h = Math.round(s.y * PX + 2 * pad);
+  size(v, w, h);
+  const hw = w / 2 / PX, hh = h / 2 / PX;
+  const cam = new THREE.OrthographicCamera(c.x - hw, c.x + hw, c.y + hh, c.y - hh, 0.01, 50);
+  cam.position.set(0, 0, 10);
+  cam.updateProjectionMatrix();
+  grab(v, cam, name);
+  return { cam, w, h };
+}
+function persp(v, name, pose, w, h, fill = 0.86) {
+  v.setPose(pose);
+  size(v, w, h);
+  const b = box(v), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+  const cam = new THREE.PerspectiveCamera(30, w / h, 0.01, 50);
+  const t = Math.tan(THREE.MathUtils.degToRad(15));
+  const d = Math.max(s.y / 2 / t, s.x / 2 / t / (w / h)) / fill + s.z / 2;
+  cam.position.set(c.x, c.y, d); cam.lookAt(c);
+  grab(v, cam, name);
+}
+// where the screen and the light zones land in a front view, as fractions of the image
+function where(v, cam, w, h) {
+  const px = p => { const q = p.clone().project(cam); return [(q.x + 1) / 2, (1 - q.y) / 2]; };
+  const sp = v.screenPlane, g = sp.geometry.parameters;
+  const cs = [[-1, 1], [1, -1]].map(([x, y]) => px(sp.localToWorld(new THREE.Vector3(x * g.width / 2, y * g.height / 2, 0))));
+  const zones = v.zoneLights.map(l => px(l.getWorldPosition(new THREE.Vector3())));
+  v.edge.geometry.computeBoundingBox();
+  const eb = v.edge.geometry.boundingBox, e0 = px(v.edge.localToWorld(eb.min.clone())), e1 = px(v.edge.localToWorld(eb.max.clone()));
+  const r = a => +a.toFixed(4);
+  return { w, h, screen: { x: r(cs[0][0]), y: r(cs[0][1]), w: r(cs[1][0] - cs[0][0]), h: r(cs[1][1] - cs[0][1]) },
+    zones: zones.map(([x, y]) => [r(x), r(y)]), block: { x: r(e0[0]), y: r(Math.min(e0[1], e1[1])), w: r(e1[0] - e0[0]), h: r(Math.abs(e1[1] - e0[1])) } };
+}
+
+try {
+  const host = document.getElementById('s');
+  const fw35 = await firmware(320, 480);
+  const v = new Device3D(host, { preserve: true });
+  await v.load('../site/gen/device-35.glb');
+  v.setNameplate('#FF8A00');
+  const lit = () => { v.setScreen(fw35.frame()); v.setEdge(fw35.edgePx()); };
+
+  // hero: the live 3D view's first frame (same camera as main.js), 2x
+  lit(); v.setPose(HERO_POSE); size(v, 1600, 2000); v.camera.aspect = 0.8; v.camera.fov = 30; v.camera.updateProjectionMatrix();
+  grab(v, v.camera, 'hero');
+
+  // fronts: screen and light block dark, the page lays the firmware's screen and light over them
+  const b35 = (v.setPose({ rotY: 0, rotX: 0, explode: 0 }), box(v).getSize(new THREE.Vector3()));
+  PX = 1100 / b35.y;   // the 3.5 inch front is 1100 px tall plus padding
+  v.setScreen(dark(320, 480)); v.setEdge(OFF);
+  let f = ortho(v, 'front-35', { rotY: 0, rotX: 0, explode: 0 });
+  info['front-35'] = where(v, f.cam, f.w, f.h);
+  lit();
+  ortho(v, 'back-35', { rotY: Math.PI, rotX: 0, explode: 0 });
+  ortho(v, 'side-35', { rotY: -Math.PI / 2, rotX: 0, explode: 0 });
+  persp(v, 'q45-35', { rotY: -Math.PI / 4, rotX: 0.08, explode: 0 }, 1200, 1500, 0.95);
+  persp(v, 'exploded-35', { rotY: -0.75, rotX: 0.12, explode: 1 }, 1600, 1300, 1.0);
+  for (const d of DESIGNS) {   // each mood piece design on the device
+    v.setNameplateImage(drawDesign(document.createElement('canvas'), d));
+    persp(v, `mood-${d.id}`, { rotY: -0.5, rotX: 0.1, explode: 0 }, 1000, 1250, 0.95);
+  }
+
+  // the 2.8 inch shell at the same scale, screen dark (the page places a 240x320 screenshot)
+  const v28 = new Device3D(host, { preserve: true });
+  await v28.load('../site/gen/device-28.glb');
+  v28.setNameplate('#FF8A00');
+  v28.setScreen(dark(240, 320)); v28.setEdge(OFF);
+  f = ortho(v28, 'front-28', { rotY: 0, rotX: 0, explode: 0 });
+  info['front-28'] = where(v28, f.cam, f.w, f.h);
+
+  window.renders = renders;
+  window.renderInfo = info;
+  window.renderReady = 'ok';
+} catch (e) {
+  window.renderReady = 'error: ' + e.message;
+}
+</script>

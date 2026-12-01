@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-// The hero's opening pose: slightly turned so the light block's thickness shows. scripts/poster.html renders the poster
+// The hero's opening pose: slightly turned so the light block's thickness shows. scripts/render.html renders the poster
 // in this pose, so the 3D view takes over from the poster without a jump.
 export const HERO_POSE = { rotY: -0.32, rotX: 0.06, explode: 0 };
 
@@ -72,10 +72,11 @@ export class Device3D {
   // interactive: drag to orbit, wheel to zoom. Without it the pose comes only from setPose (the scroll story).
   // widen: the canvas is that many times the stage's width (CSS places it), so a turned or exploded device is not cut
   // off at the stage's sides; the vertical framing, and so the poster, stay the same.
-  constructor(el, { interactive = false, widen = 1 } = {}) {
+  // preserve: keep the drawing buffer so it can be read back (scripts/render.html)
+  constructor(el, { interactive = false, widen = 1, preserve = false } = {}) {
     this.el = el;
     this.widen = widen;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: preserve });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -215,6 +216,25 @@ export class Device3D {
   }
 
   setNameplate(hex) { this.nameplate?.material.color.set(hex); this.dirty = true; }
+  // a mood piece design (a canvas) printed on the piece's front: planar mapping over its front outline
+  setNameplateImage(canvas) {
+    const m = this.nameplate;
+    if (!m) return;
+    const g = m.geometry, p = g.attributes.position;
+    g.computeBoundingBox();
+    const b = g.boundingBox, uv = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) {
+      uv[2 * i] = (p.getX(i) - b.min.x) / (b.max.x - b.min.x);
+      uv[2 * i + 1] = (p.getY(i) - b.min.y) / (b.max.y - b.min.y);
+    }
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    Object.assign(m.material, { map: tex, color: new THREE.Color('#ffffff'), flatShading: false, roughness: 0.45 });
+    m.material.needsUpdate = true;
+    this.dirty = true;
+  }
   setEdgeBase(hex, opacity) { if (this.edgeU) { this.edgeU.base.value.set(hex); this.edgeU.uAlpha.value = opacity; this.dirty = true; } }
 
   // the scroll story and the controls: turn about the vertical axis, tilt, and 0..1 apart (front to back, in stacking order)

@@ -1,7 +1,7 @@
-// The ride model section: a 6 km climb ridden by scrolling, and sliders to try the model directly. Both run the
-// firmware's core/model.c on the hero's module. The scroll ride is computed once up front from a fresh model state,
-// so any scroll position shows the same numbers whichever way you got there.
-import { Edge2D } from './edge2d.js';
+// The ride model section: a 6 km climb with a position slider, and sliders to try the model directly. Both run the
+// firmware's core/model.c on the hero's module. The climb is ridden once up front from a fresh model state, so any
+// position shows the same numbers whichever way you got there.
+import { DeviceFront } from './front.js';
 
 const $ = s => document.querySelector(s);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -56,10 +56,10 @@ const CELLS = `
   <div class="cell wide" id="c-wbal"><div><div class="k"><span>W′bal 无氧储备</span></div><div class="v"><span>--</span><small>kJ</small></div><div class="bar-w"><div></div></div></div></div>
   <div class="cell wide" id="c-shift"><div><div class="k"><span>换挡建议</span></div><p class="adv">--</p></div><div class="mini" id="ride-edge"></div></div>`;
 
-export function setupRide({ RM, scene, inView, getHero }) {
+export function setupRide({ inView, getHero, front }) {
   $('#profile').innerHTML = profileSvg();
   $('#ride-cells').innerHTML = CELLS;
-  const out = { visible: false, miniEdge: new Edge2D($('#ride-edge'), { compact: true }), ready };
+  const out = { visible: false, front: new DeviceFront($('#ride-edge'), front[1], { src: front[0], crop: true, alt: '码表光边' }), ready };
   inView($('#model'), () => { out.visible = true; return () => { out.visible = false; }; }, { amount: 0 });
 
   let table = null, pos = 0, lastDir = 0;
@@ -104,19 +104,16 @@ export function setupRide({ RM, scene, inView, getHero }) {
     if (r.dir && r.dir !== lastDir && out.visible) getHero()?.light(r.dir === 1 ? 'shift_up' : 'shift_down', '');
     lastDir = r.dir;
   }
-  show(0);
-  if (!RM) scene($('#model'), p => show(clamp((p - 0.04) / 0.92)));
+  const posIn = $('#ride-pos');
+  posIn.addEventListener('input', () => show(+posIn.value));
+  show(+posIn.value);
 
   // jump to a part of the route
   const JUMP = [['平路', 0.08], ['爬坡', 0.45], ['登顶', 0.6], ['下坡', 0.85]];
   for (const [t, p] of JUMP) {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = t;
-    b.addEventListener('click', () => {
-      if (RM) { show(p); return; }
-      const sec = $('#model');
-      scrollTo({ top: sec.offsetTop + (0.04 + p * 0.92) * (sec.offsetHeight - innerHeight), behavior: 'smooth' });
-    });
+    b.addEventListener('click', () => { posIn.value = p; show(p); });
     $('#ride-jump').append(b);
   }
 

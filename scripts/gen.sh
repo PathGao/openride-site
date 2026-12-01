@@ -2,7 +2,7 @@
 # Regenerate site/gen/ from an openride checkout. Everything in site/gen/ comes from here; nothing there is edited by hand.
 #   OPENRIDE=../openride-wt/integrate scripts/gen.sh          (default OPENRIDE: ../openride)
 # Needs the openride toolchain (.toolchain/env.sh): KiCad 9 (kicad-cli + its Python), InteractiveHtmlBom, Emscripten,
-# clang + cmake + ninja (simulator), node, Chrome or Edge (poster). Steps can be skipped: SKIP="wasm board" scripts/gen.sh
+# clang + cmake + ninja (simulator), node, Chrome or Edge (render). Steps can be skipped: SKIP="wasm board" scripts/gen.sh
 # Sources other than the checkout: ENCLOSURE=<dir with 28/assembly.glb and 35/assembly.glb>, APP_SHOTS=<dir of App PNGs>.
 set -euo pipefail
 SITE="$(cd "$(dirname "$0")/.." && pwd)"
@@ -91,8 +91,8 @@ for f in "$APP_SHOTS"/*.png; do [ "$(basename "$f")" = settings-disconnected.png
 echo "== manifest"
 node "$SITE/scripts/manifest.mjs" "$OPENRIDE" "$OUT"
 
-if ! skip poster; then
-  echo "== hero poster (the first frame of the 3D hero, shown before three.js and the firmware load)"
-  node "$SITE/scripts/poster.mjs" "$SITE"
+if ! skip render; then
+  echo "== device pictures (every view of the device on the page, from the enclosure GLBs, 2x)"
+  node "$SITE/scripts/render.mjs" "$SITE"
 fi
 echo "done: $OUT"

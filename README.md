@@ -2,17 +2,17 @@
 
 [openride](https://github.com/PathGao/openride) 开源码表的产品体验网站：https://pathgao.github.io/openride-site/
 
-首屏是一台 3D 码表，屏幕和光边由浏览器里运行的真固件驱动（openride 的 `firmware/ui` 和 `firmware/core` 用 Emscripten 编成 WebAssembly）。往下滚是一段滚动叙事：机身转身、拆开，三区光边逐项演示，骑行模型骑过一段爬坡，心情件换色，之后是地图、数据、插件、Next Stage 和试玩。
+首屏是一台 3D 码表，屏幕和光边由浏览器里运行的真固件驱动（openride 的 `firmware/ui` 和 `firmware/core` 用 Emscripten 编成 WebAssembly）。各节平铺：外壳各角度、三区光边、骑行模型、心情件四款设计、地图、数据、插件、Next Stage 和试玩。左侧悬浮目录（手机上是页头的「目录」按钮）。
 
 ## 目录
 
 | 路径 | 是什么 |
 |---|---|
 | `site/` | 网站本身，GitHub Pages 原样发布这个目录 |
-| `site/gen/` | 生成的文件，不手改：固件 WebAssembly、两种外壳（2.8 寸、3.5 寸）和主板 GLB、交互式 BOM、模拟器截图、App 截图、光边动画定义、首屏海报 `poster-35.webp`、`manifest.json`（来源提交） |
+| `site/gen/` | 生成的文件，不手改：固件 WebAssembly、两种外壳（2.8 寸、3.5 寸）和主板 GLB、交互式 BOM、模拟器截图、App 截图、光边动画定义、码表渲染图 `render/`（正面、斜 45°、侧面、背面、拆开、四款心情件、首屏海报，2x，加 `renders.json` 记正面图里屏幕和光边三区的位置）、`manifest.json`（来源提交） |
 | `wasm/` | 浏览器版固件的入口 `web_main.c` 和 CMake 工程，编译 openride 的源码，不复制 |
 | `scripts/gen.sh` | 从一个 openride 检出重新生成 `site/gen/` |
-| `scripts/poster.mjs`、`poster.html` | 用无头 Chrome 或 Edge 把首屏 3D 的第一帧渲成海报，three.js 和固件加载完之前先显示它 |
+| `scripts/render.mjs`、`render.html` | 用无头 Chrome 或 Edge 从外壳 GLB 渲出页面上所有码表图。页面在正面图上按 `renders.json` 叠固件屏幕、截图和光边发光，各处码表外形一致，换外壳重跑即全部更新 |
 | `scripts/serve.py` | 本地预览（不缓存） |
 
 ## 重新生成
@@ -26,7 +26,7 @@
 | `shots` | clang、cmake、ninja、SDL2（`.toolchain`）：用这个检出编出模拟器，截图写进 `build/shots/`，不动 openride 的工作区。`SKIP=shots` 时改用检出里提交的 `firmware/sim/screenshots/` |
 | `wasm` | `$EMSDK`（Emscripten）、cmake、ninja、`.toolchain/sifli/SiFli-SDK`（LVGL 和 cJSON）、`.toolchain/maps/macau.map` |
 | `board` | KiCad 9（`kicad-cli` 和自带的 Python）、`$IBOM_DIR`（InteractiveHtmlBom） |
-| `poster` | Chrome 或 Edge（`CHROME=<路径>` 指定），能联网取 three.js |
+| `render` | Chrome 或 Edge（`CHROME=<路径>` 指定），能联网取 three.js |
 
 ```sh
 OPENRIDE=../openride-wt/integrate scripts/gen.sh      # 全部（固件、截图、外壳、海报都按这个检出重做）
@@ -44,7 +44,7 @@ python scripts/serve.py                                # http://127.0.0.1:8737/
 
 配色跟随码表（openride `docs/design/visual.md`）：深色段是夜间 B（深石板 `#0E1114`、圆角块 `#1A2026`、橙色读数 `#FF9A2E`），浅色段是白天 C（白底、细线、整格铺七级区间色）。橙色 `#FF8A00` 只用在「路」和主操作上。色值集中在 `site/css/site.css` 开头的 `:root`、`.night`、`.day`。
 
-动效用 Motion（motion.dev，MIT，从 jsDelivr 按固定版本加载）：`scroll` 驱动固定舞台的场景（首屏转身拆开、光边五步、爬坡、心情件换色），`inView` 让各区块出场一次，`animate` 做淡入。首屏入场用 CSS 动画，不等脚本。系统开了「减少动态效果」时不固定舞台、不做滚动动画，每个场景排成普通区块，步骤可点。
+动效用 Motion（motion.dev，MIT，从 jsDelivr 按固定版本加载）：只有进入视口时的轻微出场（`inView` + `animate`），没有固定舞台和滚动驱动的长动画。首屏入场用 CSS 动画，不等脚本。系统开了「减少动态效果」时不做出场动画。心情件四款设计（复古、赛博朋克、铭牌、原创形象「小轮」）在 `site/js/mood.js` 里用 canvas 画，同一张图既是渲染时的贴图，也是页面上的平面图。
 
 ## 许可
 

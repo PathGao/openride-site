@@ -3,18 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>openride · 开源码表</title>
-<meta name="description" content="openride 开源自行车码表：三区光边、骑行模型、高德和 OSM 地图。屏幕和光边由浏览器里运行的真固件驱动。">
+<title>OpenRide · 开源码表</title>
+<meta name="description" content="OpenRide 开源自行车码表：三区光边、骑行模型、心情件、高德和 OSM 地图。屏幕和光边由浏览器里运行的真固件驱动。">
 <meta name="theme-color" content="#0E1114">
+<meta property="og:title" content="OpenRide · 开源码表">
+<meta property="og:description" content="三区光边、骑行模型、心情件、高德和 OSM 地图。从电路板到 App 全部开源，浏览器里就能试玩真固件。">
+<meta property="og:image" content="https://pathgao.github.io/openride-site/gen/render/q45-35.webp">
+<meta property="og:url" content="https://pathgao.github.io/openride-site/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" as="image" href="gen/poster-35.webp" fetchpriority="high">
+<link rel="preload" as="image" href="gen/render/hero.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- web fonts do not block the first paint: system fonts first, swapped in when loaded -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=Roboto+Condensed:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/site.css">
 <script>
-  // Reduced motion: the scroll story is laid out as plain sections (css .rm). Set before first paint.
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
 </script>
 <script type="importmap">
@@ -26,92 +31,92 @@
 </script>
 </head>
 <body>
-<a class="skip" href="#edge">跳到正文</a>
+<a class="skip" href="#shell">跳到正文</a>
 <header class="bar" data-theme="night">
-  <a class="brand" href="#hero" aria-label="openride 首页"><span class="dot" aria-hidden="true"></span>openride</a>
-  <nav aria-label="页面导航">
-    <a href="#edge">光边</a>
-    <a href="#model">骑行模型</a>
-    <a href="#mood">心情件</a>
-    <a href="#maps">地图</a>
-    <a href="#next">Next Stage</a>
-    <a href="#play">试玩</a>
-  </nav>
+  <a class="brand" href="#hero" aria-label="OpenRide 首页"><span class="dot" aria-hidden="true"></span>OpenRide</a>
+  <button type="button" class="toc-btn" popovertarget="toc-sheet" aria-label="目录">目录</button>
   <a class="btn pill" href="https://github.com/PathGao/openride">GitHub</a>
 </header>
+<!-- section index: a short line per section on the left (desktop), a popover list from the header button (phone) -->
+<nav class="toc" id="toc" aria-label="本页目录"></nav>
+<div popover id="toc-sheet" class="toc-sheet"><nav aria-label="本页目录"></nav></div>
 
 <main>
-  <!-- 夜：首屏一台码表，滚动时转身、拆开 -->
-  <section id="hero" class="night pin" aria-labelledby="hero-h">
-    <div class="sticky">
-      <div class="hero-text" data-hero="text">
-        <p class="eyebrow">开源自行车码表</p>
-        <h1 id="hero-h">余光里的码表</h1>
-        <p class="lede">屏幕上方一整块光边：转向、换挡、心率区间，不低头也看得到。从电路板到 App 全部开源。</p>
-      </div>
-      <div class="dev-stage" id="hero-stage">
-        <img class="poster" src="gen/poster-35.webp" width="800" height="1000" fetchpriority="high"
-             alt="openride 3.5 寸码表正面：屏幕上方是分三区的光边块，中间露出橙色心情件">
-      </div>
-      <div class="hero-foot" data-hero="text">
-        <div class="hero-row">
-          <dl class="live" id="hero-live" aria-label="回放中的骑行数据"></dl>
-          <div class="hero-act">
-            <a class="btn" href="#play">试玩真固件</a>
-            <button type="button" id="hero-play">暂停回放</button>
-          </div>
+  <section id="hero" class="night" data-toc="首页" aria-labelledby="hero-h">
+    <div class="hero-text">
+      <h1 id="hero-h">OpenRide</h1>
+      <p class="sub">开源码表</p>
+      <p class="lede">屏幕上方一整块光边：转向、换挡、心率区间，不低头也看得到。从电路板到 App 全部开源。</p>
+    </div>
+    <div class="dev-stage" id="hero-stage">
+      <img class="poster" src="gen/render/hero.webp" width="1600" height="2000" fetchpriority="high"
+           alt="OpenRide 3.5 寸码表：屏幕上方是分三区的光边块，中间是心情件">
+    </div>
+    <div class="hero-foot">
+      <div class="hero-row">
+        <dl class="live" id="hero-live" aria-label="回放中的骑行数据"></dl>
+        <div class="hero-act">
+          <a class="btn" href="#play">试玩真固件</a>
+          <button type="button" id="hero-play">暂停回放</button>
         </div>
-        <p class="fine" id="hero-status">屏幕和光边由浏览器里运行的固件驱动，正在加载…</p>
       </div>
-      <div class="caption" data-cap="1">
-        <h2>两种外壳，一块主板</h2>
-        <p>2.8 寸短壳和 3.5 寸长壳共用一块思澈 SF32LB57 模组主板。北斗加 GPS 双频定位，蓝牙和 ANT+，扬声器。</p>
-      </div>
-      <div class="caption" data-cap="2">
-        <h2>内外两层外壳</h2>
-        <p>电子件全封在内壳里，防水只靠内壳。光边块和心情件挂在外面，换件不用开壳。</p>
-        <p class="fine" id="shell-note">外壳正在重画：光边块与机身齐平、更薄、按键改成长方形。这里的模型会随 openride 的图纸一起更新。</p>
+      <p class="fine" id="hero-status">屏幕和光边由浏览器里运行的固件驱动，正在加载…</p>
+    </div>
+  </section>
+
+  <section id="shell" class="night block" data-toc="外壳" aria-labelledby="shell-h">
+    <div class="wrap">
+      <p class="eyebrow">外壳</p>
+      <h2 id="shell-h">两种外壳，一块主板</h2>
+      <div class="shell">
+        <figure class="shell-view">
+          <img id="shell-img" src="gen/render/q45-35.webp" alt="3.5 寸码表斜 45° 视图" loading="lazy" width="1200" height="1500">
+        </figure>
+        <div>
+          <div class="seg" id="shell-views" role="group" aria-label="视角"></div>
+          <p class="lede small">2.8 寸短壳和 3.5 寸长壳共用一块思澈 SF32LB57 模组主板。北斗加 GPS 双频定位，蓝牙和 ANT+，扬声器。</p>
+          <p class="lede small">内外两层外壳：电子件全封在内壳里，防水只靠内壳。光边块和心情件挂在外面，换件不用开壳。</p>
+          <p class="fine" id="shell-note">外壳还在改：底边斜面、矩形心情件、导光柱、背面透气孔。这里的图都由外壳模型渲染，模型更新后重新生成。</p>
+          <div class="sizes" id="shell-sizes"></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 夜：三区光边，滚动依次演示 -->
-  <section id="edge" class="night pin" aria-labelledby="edge-h">
-    <div class="sticky edge-stage">
-      <div class="edge-copy">
+  <section id="edge" class="night block" data-toc="光边" aria-labelledby="edge-h">
+    <div class="wrap edge">
+      <div>
         <p class="eyebrow">独有设计 01 · 三区光边</p>
         <h2 id="edge-h">余光就能看懂</h2>
+        <p class="lede small">光边块背后两道挡光筋分出左肩、中区、右肩。点一项，右边的码表用固件的光边引擎播一遍。</p>
         <ol class="steps" id="edge-steps"></ol>
       </div>
       <div class="edge-front" id="edge-front"></div>
     </div>
-  </section>
-  <section class="night block edge-all" aria-label="全部光边动画">
     <div class="wrap">
-      <p class="lede small">光边背后两道挡光筋分出左肩、中区、右肩。动画定义来自 <code>docs/design/light-animations.json</code>，由固件的光边引擎实时合成。点一个试试：</p>
+      <h3 class="h3">全部光边动画</h3>
+      <p class="lede small">定义来自 <code>docs/design/light-animations.json</code>。也可以直接点码表光边的左肩、中区、右肩。</p>
       <div class="edge-list" id="edge-list"></div>
     </div>
   </section>
 
   <div class="dawn" aria-hidden="true"></div>
 
-  <!-- 昼：骑行模型，滚动骑过一段爬坡 -->
-  <section id="model" class="day pin" aria-labelledby="model-h">
-    <div class="sticky model-stage">
-      <div class="model-copy">
-        <p class="eyebrow">独有设计 02 · 骑行模型</p>
-        <h2 id="model-h">现在该骑多大功率，什么时候换挡</h2>
-        <p class="lede small">码表每秒算一次 W′bal（无氧储备还剩多少）、按前方坡度修正的目标功率和换挡建议。确定性公式，离线运行。往下滚，骑过这段 6 km 的爬坡。</p>
-        <div class="profile" id="profile"></div>
-        <div class="seg" id="ride-jump" role="group" aria-label="跳到路段"></div>
-      </div>
-      <div class="cells" id="ride-cells" aria-live="off"></div>
-    </div>
-  </section>
-  <section class="day block" aria-labelledby="try-h">
+  <section id="model" class="day block" data-toc="骑行模型" aria-labelledby="model-h">
     <div class="wrap">
+      <p class="eyebrow">独有设计 02 · 骑行模型</p>
+      <h2 id="model-h">现在该骑多大功率，什么时候换挡</h2>
+      <p class="lede small">码表每秒算一次 W′bal（无氧储备还剩多少）、按前方坡度修正的目标功率和换挡建议。确定性公式，离线运行。拖动路线上的位置，看一段 6 km 爬坡里每一处的数字。</p>
+      <div class="ride">
+        <div>
+          <div class="profile" id="profile"></div>
+          <label class="ride-pos">路线位置 <input type="range" id="ride-pos" min="0" max="1" step="0.002" value="0.45"></label>
+          <div class="seg" id="ride-jump" role="group" aria-label="跳到路段"></div>
+        </div>
+        <div class="cells" id="ride-cells"></div>
+      </div>
       <h3 id="try-h" class="h3">自己调</h3>
-      <p class="lede small">拖动滑块，跑的是固件里同一段 <code>core/model.c</code>。骑手设定：CP 250 W、W′ 20 kJ、FTP 250 W、平路目标 200 W，2×11 变速。速度按 80 kg、风阻面积 0.32 m² 估算。每 0.25 秒算一步，每步相当于骑 1 秒。</p>
+      <p class="lede small">滑块直接喂给固件里同一段 <code>core/model.c</code>。骑手设定：CP 250 W、W′ 20 kJ、FTP 250 W、平路目标 200 W，2×11 变速。速度按 80 kg、风阻面积 0.32 m² 估算。每 0.25 秒算一步，每步相当于骑 1 秒。</p>
       <div class="model">
         <div class="model-in">
           <label>当前坡度 <output id="o-grade"></output><input id="in-grade" type="range" min="-8" max="15" step="0.5" value="2"></label>
@@ -139,35 +144,33 @@
     </div>
   </section>
 
-  <!-- 昼：心情件，滚动换色 -->
-  <section id="mood" class="day pin short" aria-labelledby="mood-h">
-    <div class="sticky mood-stage">
-      <div class="dev-stage tall" id="mood-stage"></div>
-      <div class="mood-copy">
+  <section id="mood" class="day block" data-toc="心情件" aria-labelledby="mood-h">
+    <div class="wrap mood">
+      <figure class="mood-view"><img id="mood-img" src="gen/render/mood-retro.webp" alt="" loading="lazy" width="1000" height="1250"></figure>
+      <div>
         <p class="eyebrow">独有设计 03 · 心情件</p>
-        <h2 id="mood-h">光边里面，换一块心情</h2>
-        <p class="lede small">光边块中间的小梯形窗里露出心情件。两件都挂在外壳外面，不碰密封，可以换颜色、换材质，模板公开，自己就能打印。</p>
-        <p class="mood-name" id="mood-name" aria-live="polite">橙</p>
-        <fieldset><legend>心情件</legend><div class="swatches" id="sw-np"></div></fieldset>
-        <fieldset><legend>光边块</legend><div class="swatches" id="sw-le"></div></fieldset>
-        <fieldset><legend>外壳</legend><div class="seg" id="mood-shell"><button type="button" aria-pressed="true" data-s="35">3.5 寸</button><button type="button" aria-pressed="false" data-s="28">2.8 寸</button></div></fieldset>
-        <label class="explode">拆开 <input id="explode" type="range" min="0" max="1" step="0.01" value="0"></label>
-        <p class="fine">颜色是示意。拖动转一圈，滚轮缩放。</p>
+        <h2 id="mood-h">光边中间，换一块心情</h2>
+        <p class="lede small">心情件是嵌在光边块中间的一块矩形件，挂在外壳外面，不碰密封。模板公开，自己打印、自己画。它正下方是卫星天线，所以不能用金属、碳纤维或导电涂料。</p>
+        <div class="seg" id="mood-designs" role="group" aria-label="心情件设计"></div>
+        <p class="mood-name" id="mood-name" aria-live="polite"></p>
+        <p class="lede small" id="mood-desc"></p>
+        <canvas class="mood-flat" id="mood-flat" width="768" height="256" role="img" aria-label="心情件设计平面图"></canvas>
+        <p class="fine">左边是外壳模型上的效果，下面是这块件的平面图（3:1）。现在的外壳模型里心情件还不是矩形，下一版外壳会改成矩形块，到时重新生成。</p>
       </div>
     </div>
   </section>
 
-  <section id="maps" class="day block" aria-labelledby="maps-h">
+  <section id="maps" class="day block" data-toc="地图" aria-labelledby="maps-h">
     <div class="wrap">
       <p class="eyebrow">地图</p>
       <h2 id="maps-h">高德导航，也有 OSM 离线地图</h2>
       <p class="lede small">连着手机时，手机用高德骑行导航算路，把车头朝上的底图推给码表。离线时，码表自己读 Mapsforge 格式的 OSM 地图包，路名始终水平。下面是模拟器里同一份固件画的。</p>
-      <div class="shots" id="map-shots"></div>
+      <div class="devices" id="map-shots"></div>
       <p class="fine">模拟器里没有高德 SDK，高德两张的底图是模拟器画的街道示意。OSM 两张是真实的澳门地图包。</p>
     </div>
   </section>
 
-  <section id="agent" class="day block" aria-labelledby="agent-h">
+  <section id="agent" class="day block" data-toc="数据" aria-labelledby="agent-h">
     <div class="wrap two">
       <div>
         <p class="eyebrow">数据</p>
@@ -178,7 +181,7 @@
     </div>
   </section>
 
-  <section id="plugins" class="day block" aria-labelledby="plugins-h">
+  <section id="plugins" class="day block" data-toc="插件" aria-labelledby="plugins-h">
     <div class="wrap two">
       <div>
         <p class="eyebrow">插件</p>
@@ -190,18 +193,17 @@
         </div>
         <p class="verdict" id="plugin-verdict" aria-live="polite"></p>
       </div>
-      <div class="shots" id="plugin-shots"></div>
+      <div class="devices" id="plugin-shots"></div>
     </div>
   </section>
 
   <div class="dusk" aria-hidden="true"></div>
 
-  <!-- 夜：下一阶段 -->
-  <section id="next" class="night block" aria-labelledby="next-h">
+  <section id="next" class="night block" data-toc="Next Stage" aria-labelledby="next-h">
     <div class="wrap">
       <p class="eyebrow">Next Stage <span class="tag">下一阶段 · 尚未开始</span></p>
       <h2 id="next-h">把堵扩展件和配件联动</h2>
-      <p class="lede small">左右把堵各塞一个无线小模块：线性马达震动提醒、琥珀色转向灯、可选按键。就是普通把堵的尺寸，外露端盖不比车把粗，电池、马达和电路都藏在管里，平把和弯把都能装。下面按 1:1 比例画出，硬件还没做。</p>
+      <p class="lede small">左右把堵各塞一个无线小模块：线性马达震动提醒、可选按键，端面整面发琥珀色光（中心是按键）。就是普通把堵的尺寸，端盖不比车把粗，电池、马达和电路都藏在管里，平把和弯把都能装。下面按 1:1 比例画出，硬件还没做。</p>
       <div class="barends" id="barends"></div>
       <h3 class="h3">配件联动</h3>
       <p class="lede small">码表把骑行事件广播给配件，尾灯、把堵、头盔灯和第三方设备按公开规范接入。目前只定了消息格式，配件端还没写。下面是示意。</p>
@@ -216,7 +218,7 @@
     </div>
   </section>
 
-  <section id="play" class="night block" aria-labelledby="play-h">
+  <section id="play" class="night block" data-toc="试玩" aria-labelledby="play-h">
     <div class="wrap">
       <p class="eyebrow">试玩与拆开看</p>
       <h2 id="play-h">在浏览器里按码表的键</h2>
@@ -228,7 +230,7 @@
       </div>
       <div class="tab" role="tabpanel" id="p-sim" aria-labelledby="t-sim" data-panel="sim">
         <div class="sim">
-          <canvas id="sim-canvas" width="320" height="480" aria-label="码表屏幕"></canvas>
+          <div class="sim-dev" id="sim-dev"></div>
           <div class="sim-ctl">
             <label>屏幕 <select id="sim-size"><option value="320x480">3.5 寸 320×480</option><option value="240x320">2.8 寸 240×320</option></select></label>
             <label>数据 <select id="sim-src"><option value="1">回放一段骑行</option><option value="0">样例数字</option></select></label>
@@ -259,7 +261,7 @@
 </main>
 
 <footer class="foot night">
-  <p>openride：软件 Apache-2.0，硬件 CERN-OHL-P（LICENSE 文件待加） · <a href="https://github.com/PathGao/openride">源码</a> · <a href="https://github.com/PathGao/openride-site">本站源码</a></p>
+  <p>OpenRide：软件 Apache-2.0，硬件 CERN-OHL-P（LICENSE 文件待加） · <a href="https://github.com/PathGao/openride">源码</a> · <a href="https://github.com/PathGao/openride-site">本站源码</a></p>
   <p id="foot-src"></p>
   <p>地图数据 © OpenStreetMap 贡献者（ODbL），地图包来自 Mapsforge 项目。交互式 BOM 由 InteractiveHtmlBom（MIT）生成。码表字体 Noto Sans SC、Roboto Condensed（OFL）。3D 用 three.js（MIT），动效用 Motion（MIT）。</p>
 </footer>
