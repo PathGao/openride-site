@@ -33,7 +33,7 @@ if ! skip board; then
   kicad-cli pcb export glb -f -o "$(w "$OUT/mainboard.glb")" --include-silkscreen --include-soldermask \
     "$(w "$OPENRIDE/hardware/mainboard/mainboard.kicad_pcb")" | tail -1
   "$TC/kicad/bin/python.exe" "$(w "$IBOM_DIR/InteractiveHtmlBom/generate_interactive_bom.py")" --no-browser \
-    --dest-dir "$(w "$OUT")" --name-format ibom --dark-mode --extra-fields "Value,Footprint" \
+    --dest-dir "$(w "$OUT")" --name-format ibom --dark-mode \
     "$(w "$OPENRIDE/hardware/mainboard/mainboard.kicad_pcb")" 2>&1 | grep -E "Created|ERROR" || true
   test -s "$OUT/ibom.html"
 fi

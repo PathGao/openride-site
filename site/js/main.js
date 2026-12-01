@@ -143,7 +143,7 @@ function modelTick() {
   const shift = $('#m-shift');
   shift.dataset.dir = dir;
   $('#m-shift-t').textContent = dir === 1 ? '建议换重档' : dir === 2 ? '建议换轻档' : '当前档合适';
-  $('#m-shift-s').textContent = `${(v * 3.6).toFixed(1)} km/h · 估算档位 ${front ? `${front}×${rear}` : '--'}` +
+  $('#m-shift-s').textContent = `${(v * 3.6).toFixed(1)} km/h · 估算档位 ${front ? `前 ${front} · 后 ${rear}` : '--'}` +
     (dir && tcad ? ` · 换后约 ${tcad} rpm` : '');
   if (dir !== lastDir && dir) hero.light(dir === 1 ? 'shift_up' : 'shift_down', '');
   lastDir = dir;
@@ -205,6 +205,8 @@ async function bootSim() {
   s.scheme(+$('#sim-scheme').value);
   sim = s;
   simBusy = false;
+  // a change made while this one was booting was dropped by the guard above: boot again for it
+  if ($('#sim-size').value !== `${w}x${h}` || ($('#sim-src').value === '1') !== s.replay) bootSim();
 }
 ['#sim-size', '#sim-src'].forEach(s => $(s).addEventListener('change', bootSim));
 $('#sim-scheme').addEventListener('change', e => sim?.scheme(+e.target.value));

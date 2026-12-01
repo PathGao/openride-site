@@ -196,8 +196,8 @@ EMSCRIPTEN_KEEPALIVE const char *web_field(const char *key)
 {
     static char buf[48];
     int f = ui_field_by_key(key);
-    const char *unit = "";
     if (f < 0) return "";
+    const char *unit = ui_fields[f].unit;   /* ui_field_format only replaces it (turn distance m -> km) */
     char v[32];
     ui_field_format((ui_field_t)f, m.val[f], v, sizeof v, &unit);
     snprintf(buf, sizeof buf, "%s\t%s\t%s", ui_fields[f].name, v, unit ? unit : "");

@@ -47,7 +47,6 @@ const app = existsSync(appDir) ? readdirSync(appDir).filter(f => f.endsWith('.pn
 
 const manifest = {
   openride: { commit: git('rev-parse', 'HEAD'), date: git('log', '-1', '--format=%cI'), branch: git('rev-parse', '--abbrev-ref', 'HEAD') },
-  generated: new Date().toISOString(),
   screens,
   app,
   has: { wasm: existsSync(join(out, 'fw.wasm')), board: existsSync(join(out, 'mainboard.glb')), ibom: existsSync(join(out, 'ibom.html')),
