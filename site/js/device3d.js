@@ -1,4 +1,4 @@
-// The enclosure model (gen/device.glb, exported by openride hardware/enclosure) with the firmware's screen and light
+// An enclosure model (gen/device-28.glb or device-35.glb, exported by openride hardware/enclosure) with the firmware's screen and light
 // edge on it. Part names are checked by scripts/manifest.mjs.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -11,12 +11,12 @@ const load = url => (cache[url] ||= new GLTFLoader().loadAsync(url));
 
 // Shell finish per part (the export carries flat colours only).
 const FINISH = {
-  front_shell: { color: '#34302d', roughness: 0.55, metalness: 0.05 }, back_cover: { color: '#242120', roughness: 0.6 },
+  front_shell: { color: '#2b2e34', roughness: 0.55, metalness: 0.05 }, back_cover: { color: '#202226', roughness: 0.6 },
   nameplate: { roughness: 0.4 }, board: { roughness: 0.5 }, battery: { roughness: 0.35, metalness: 0.6 },
-  plunger: { color: '#4a4440', roughness: 0.5 },
+  plunger: { color: '#3a3d44', roughness: 0.5 }, mount: { color: '#1a1c1f', roughness: 0.7 },
 };
 
-// Light edge: the colour of each fragment is the 12 logical positions blended along the edge (light.md §11 soft light).
+// Light block: the colour of each fragment is the 12 logical positions blended along the edge (light.md §11 soft light).
 // The export has no normals: the facet normal comes from screen-space derivatives.
 const edgeVert = `varying vec3 vPos; varying vec3 vView;
 void main(){ vPos = position; vec4 mv = modelViewMatrix * vec4(position,1.0); vView = mv.xyz; gl_Position = projectionMatrix * mv; }`;
@@ -74,15 +74,15 @@ export class Device3D {
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.environmentIntensity = 0.35;
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.01, 50);
-    this.camera.position.set(hero ? 1.1 : 1.4, hero ? 0.05 : 0.2, hero ? 3.7 : 3.3);
+    this.camera.position.set(hero ? 1.3 : 1.5, hero ? 0.05 : 0.2, hero ? 4.5 : 3.9);   // the 3.5 inch shell is 1.44 units tall
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.enablePan = false;
     this.controls.minDistance = 1.2;
-    this.controls.maxDistance = 5;
+    this.controls.maxDistance = 6;
     this.controls.enableZoom = !hero;   // the page scrolls over the hero
     const key = new THREE.DirectionalLight(0xfff1e0, 1.6); key.position.set(2, 3, 4);
-    const rim = new THREE.DirectionalLight(0xff8a3c, 0.9); rim.position.set(-3, 1, -2);
+    const rim = new THREE.DirectionalLight(0xff8a00, 0.9); rim.position.set(-3, 1, -2);
     this.scene.add(key, rim, new THREE.AmbientLight(0x404050, 0.6));
     this.zoneLights = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xff6a00, 0, 1.2, 1.5); this.scene.add(l); return l; });
     this.explode = 0;
@@ -92,6 +92,7 @@ export class Device3D {
 
   async load(url) {
     const gltf = await load(url);
+    if (this.root) this.scene.remove(this.root);
     const root = gltf.scene.clone(true);
     root.scale.setScalar(S);
     this.parts = {};
@@ -108,7 +109,7 @@ export class Device3D {
     });
     // GLTFLoader names the mesh node after the glTF node; fall back on the material name for split meshes
     const byName = n => this.parts[n] || Object.values(this.parts).find(m => m.name === n);
-    this.edge = byName('light_edge');
+    this.edge = byName('light_block');
     this.nameplate = byName('nameplate');
     this.lens = byName('lens');
     this.screen = byName('screen');
@@ -119,7 +120,7 @@ export class Device3D {
       const { c, lut } = edgeLut(this.edge.geometry);
       this.edgeU = {
         led: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, lut: { value: lut }, c: { value: c },
-        base: { value: new THREE.Color(0x2a2522) }, uAlpha: { value: 0.96 }, sigma: { value: 0.55 / 12 },
+        base: { value: new THREE.Color(0x2a2c31) }, uAlpha: { value: 0.96 }, sigma: { value: 0.55 / 12 },
       };
       this.edge.material = new THREE.ShaderMaterial({ uniforms: this.edgeU, vertexShader: edgeVert, fragmentShader: edgeFrag, transparent: true });
       this.edge.geometry.computeBoundingBox();
@@ -136,7 +137,7 @@ export class Device3D {
     this.zonePos?.forEach((p, i) => this.zoneLights[i].position.copy(p));
     this.root = root;
     this.scene.add(root);
-    this.controls.target.set(0, this.hero ? -0.12 : 0, 0);
+    this.controls.target.set(0, this.hero ? -0.08 : 0, 0);
     this.size = box.getSize(new THREE.Vector3());
     return this;
   }
@@ -146,9 +147,9 @@ export class Device3D {
     const b = g.boundingBox.clone();
     if (this.lens) { this.lens.geometry.computeBoundingBox(); b.max.z = Math.max(b.max.z, this.lens.geometry.boundingBox.max.z); }
     this.canvas = document.createElement('canvas');
-    this.canvas.width = 240; this.canvas.height = 320;
+    this.canvas.width = 320; this.canvas.height = 480;
     this.ctx = this.canvas.getContext('2d');
-    this.ctx.fillStyle = '#000'; this.ctx.fillRect(0, 0, 240, 320);
+    this.ctx.fillStyle = '#000'; this.ctx.fillRect(0, 0, 320, 480);
     this.tex = new THREE.CanvasTexture(this.canvas);
     this.tex.colorSpace = THREE.SRGBColorSpace;
     this.tex.magFilter = THREE.NearestFilter;
@@ -163,7 +164,8 @@ export class Device3D {
 
   setScreen(img) {
     if (!this.ctx) return;
-    if (this.canvas.width !== img.width) { this.canvas.width = img.width; this.canvas.height = img.height; }
+    // three.js allocates the texture once at its first size: a new size needs a new allocation
+    if (this.canvas.width !== img.width) { this.canvas.width = img.width; this.canvas.height = img.height; this.tex.dispose(); }
     this.ctx.putImageData(img, 0, 0);
     this.tex.needsUpdate = true;
   }
@@ -187,8 +189,8 @@ export class Device3D {
   // 0..1: outer parts forward, back cover backward (the two shells and the outer parts come apart)
   setExplode(f) {
     const d = (this.size?.z || 0.3) * 1.4 * f / S;
-    const off = { light_edge: 1.6, nameplate: 1.6, window_left: 1.6, window_top: 1.6, window_right: 1.6, lens: 0.7, front_shell: 0.7,
-                  als_window: 0.7, screen: 0.25, battery: -0.5, back_cover: -1.2 };
+    const off = { light_block: 1.6, nameplate: 1.6, window_left: 1.6, window_top: 1.6, window_right: 1.6, lens: 0.7, front_shell: 0.7,
+                  als_window: 0.7, screen: 0.25, battery: -0.5, back_cover: -1.2, mount: -1.8 };
     this.root.traverse(o => {
       if (!o.userData.base) return;
       const p = o.userData.part;

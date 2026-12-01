@@ -31,19 +31,23 @@ for (const size of ['240x320', '320x480']) {
   });
 }
 
-// The parts the page drives; a renamed part in the enclosure model fails here, not silently on the page.
-const glb = readFileSync(join(out, 'device.glb'));
-const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'));
-const names = new Set(json.nodes.map(n => n.name));
-const need = ['front_shell', 'back_cover', 'light_edge', 'nameplate', 'screen'];
-const missing = need.filter(n => !names.has(n));
-if (missing.length) { console.error('device.glb lacks', missing.join(', ')); process.exit(1); }
+// The parts the page drives; a renamed part in an enclosure model fails here, not silently on the page.
+for (const s of ['28', '35']) {
+  const glb = readFileSync(join(out, `device-${s}.glb`));
+  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'));
+  const names = new Set(json.nodes.map(n => n.name));
+  const need = ['front_shell', 'back_cover', 'light_block', 'nameplate', 'screen', 'lens'];
+  const missing = need.filter(n => !names.has(n));
+  if (missing.length) { console.error(`device-${s}.glb lacks`, missing.join(', ')); process.exit(1); }
+}
 
-// App screenshots (scripts/app_shots.sh), when they were taken
-const appTitles = { '01-settings': '码表设置（未连接）', '02-settings-demo': '码表设置（连着演示码表）', '03-record': '录骑行数据' };
-const appDir = join(out, 'app');
-const app = existsSync(appDir) ? readdirSync(appDir).filter(f => f.endsWith('.png')).sort()
-  .map(f => ({ file: `gen/app/${f}`, title: appTitles[f.slice(0, -4)] || f.slice(0, -4) })) : [];
+// App screenshots (openride android/screenshots), in reading order
+const appTitles = { 'settings-light': '码表设置（连着演示码表）',
+  'settings-light-2': '码表设置（往下翻）', 'settings-dark': '码表设置（深色主题）', 'record-light': '录骑行数据' };
+const order = Object.keys(appTitles);
+const rank = n => (order.indexOf(n) + 1 || order.length + 1);
+const app = readdirSync(join(out, 'app')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4))
+  .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map(n => ({ file: `gen/app/${n}.png`, title: appTitles[n] || n }));
 
 const manifest = {
   openride: { commit: git('rev-parse', 'HEAD'), date: git('log', '-1', '--format=%cI'), branch: git('rev-parse', '--abbrev-ref', 'HEAD') },

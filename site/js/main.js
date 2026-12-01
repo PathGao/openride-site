@@ -18,7 +18,7 @@ let heroBusy = false;
 // so W'bal does not jump back to full in the middle of someone's dragging.
 async function bootHero() {
   heroBusy = true;
-  const h = await startFirmware({ w: 240, h: 320, replay: true });
+  const h = await startFirmware({ w: 320, h: 480, replay: true });
   h.speed(+$('#hero-speed').value);
   if (hero) h.setModelState(hero.modelState()); else h.modelInit(250, 20000, 250, 200);
   hero = h;
@@ -42,9 +42,10 @@ watch($('#edge-front'), edgeVisible);
 const modelEdge = new Edge2D($('#model-edge'), { compact: true });
 
 // Not awaited: the rest of the page sets itself up while the firmware and the model load; handlers check `hero`.
-Promise.all([bootHero(), heroView.view.load('gen/device.glb'), moodView.view.load('gen/device.glb')]).then(() => {
+Promise.all([bootHero(), heroView.view.load('gen/device-35.glb'), moodView.view.load('gen/device-35.glb')]).then(() => {
   $('#hero-loading').remove();
-  heroView.view.setNameplate('#E86A00');
+  heroView.view.setNameplate(NP[0][1]);
+  moodView.view.setNameplate(NP[0][1]);
   $('#agents-md').textContent = hero.agentsMd();
 }, heroFailed);
 
@@ -159,8 +160,8 @@ watch($('#model'), new Proxy({}, { set: (o, k, v) => { modelOn = v; return true;
 setInterval(() => { if (modelOn && hero) modelTick(); }, 250);
 
 // ---------- mood ----------
-const NP = [['橙', '#E86A00'], ['墨黑', '#1d1c1b'], ['雾白', '#e9e4dc'], ['湖蓝', '#2f6bd8'], ['苔绿', '#4f7a3a']];
-const LE = [['烟灰（官方默认）', '#2a2522', 0.96], ['透明', '#bfc6cc', 0.45], ['琥珀', '#7a3d10', 0.9]];
+const NP = [['橙', '#FF8A00'], ['墨黑', '#1d1c1b'], ['雾白', '#e9e4dc'], ['湖蓝', '#2f6bd8'], ['苔绿', '#4f7a3a']];
+const LE = [['烟灰（官方默认）', '#2a2c31', 0.96], ['透明', '#bfc6cc', 0.45], ['琥珀', '#7a3d10', 0.9]];
 function swatches(el, list, on) {
   list.forEach(([name, hex, op], i) => {
     const b = document.createElement('button');
@@ -177,8 +178,25 @@ function swatches(el, list, on) {
 }
 swatches($('#sw-np'), NP, hex => moodView.view.setNameplate(hex));
 swatches($('#sw-le'), LE, (hex, op) => moodView.view.setEdgeBase(hex, op));
-moodView.view.setNameplate(NP[0][1]);
 $('#explode').addEventListener('input', e => moodView.view.setExplode(+e.target.value));
+// Shell: 3.5 inch shows the hero's firmware; 2.8 inch runs its own 240x320 instance while it is chosen.
+let moodFw = null, moodShell = '35';
+async function setShell(s) {
+  moodShell = s;
+  const fw = s === '28' ? await startFirmware({ w: 240, h: 320, replay: true }) : null;
+  await moodView.view.load(`gen/device-${s}.glb`);
+  if (moodShell !== s) return;   // another choice came in while this one loaded
+  fw?.speed(+$('#hero-speed').value);
+  moodFw = fw;
+  moodView.view.setNameplate($('#sw-np [aria-pressed=true]').style.getPropertyValue('--c'));
+  const le = LE.find(l => l[0] === $('#sw-le [aria-pressed=true]').title);
+  moodView.view.setEdgeBase(le[1], le[2]);
+  moodView.view.setExplode(+$('#explode').value);
+}
+for (const b of document.querySelectorAll('#mood-shell button')) b.addEventListener('click', () => {
+  document.querySelectorAll('#mood-shell button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  setShell(b.dataset.s).catch(e => console.error(e));
+});
 $('#mood-note').textContent = '颜色是示意，外壳模型来自 openride 的 CadQuery 图纸。';
 
 // ---------- screenshots ----------
@@ -224,10 +242,10 @@ watch(simCanvas, new Proxy({}, { set: (o, k, v) => { simVisible = v; if (v && !s
 // Only while a device is on screen: elsewhere the arrows and space scroll the page.
 bindKeyboard(() => (simVisible ? sim : hero), () => simVisible || heroView.visible);
 
-$('#board-note').textContent = `主板 3D 视图由 kicad-cli 从 openride ${src.commit.slice(0, 7)} 的 hardware/mainboard 导出。这一版还是改板前的主板（主控 SF32LB52J）。主板正在改用思澈 SF32LB57 模组，改板合并后重新生成；布线等改板完成、屏幕规格书到手后再做，所以这里还看不到走线。拖动旋转，滚轮缩放。`;
+$('#board-note').textContent = `主板 3D 视图由 kicad-cli 从 openride ${src.commit.slice(0, 7)} 的 hardware/mainboard 导出：思澈 SF32LB57 模组版，元件已摆好，还没有布线，所以这里看不到走线。两种外壳共用这一块主板。拖动旋转，滚轮缩放。`;
 const appPanel = $('#app-panel');
 if (manifest.app?.length) {
-  appPanel.innerHTML = `<p class="note">安卓 App 当前版本在模拟器里的截图，连的是 App 内置的演示码表。界面还是最简版本，正式界面在做。</p><div class="shots">${manifest.app.map(a => `<figure class="app"><img src="${a.file}" alt="${a.title}" loading="lazy" width="1080" height="2400"><figcaption>${a.title}</figcaption></figure>`).join('')}</div>`;
+  appPanel.innerHTML = `<p class="note">安卓 App 当前版本在模拟器（Android 14）里的截图，连的是 App 内置的演示码表。目前有「码表设置」和「录骑行数据」两页，首页还在做。</p><div class="shots">${manifest.app.map(a => `<figure class="app"><img src="${a.file}" alt="${a.title}" loading="lazy" width="1080" height="2400"><figcaption>${a.title}</figcaption></figure>`).join('')}</div>`;
 } else {
   appPanel.innerHTML = '<p class="note">App 页面原型还没有生成。</p>';
 }
@@ -252,14 +270,18 @@ function frame(now) {
   if (hero && !heroBusy) {
     if (hero.tick(dt)) bootHero().catch(heroFailed);   // replay ended: start over
     const px = hero.edgePx();
-    if (heroView.visible || moodView.visible) {
+    if (heroView.visible || (moodView.visible && !moodFw)) {
       const img = hero.frame();
-      heroView.view.setScreen(img); moodView.view.setScreen(img);
-      heroView.view.setEdge(px); moodView.view.setEdge(px);
+      heroView.view.setScreen(img); heroView.view.setEdge(px);
+      if (!moodFw) { moodView.view.setScreen(img); moodView.view.setEdge(px); }
     }
     edgeFront.set(px); modelEdge.set(px);
     if (edgeVisible.visible) edgeFront.setScreen(hero.frame());
     if (now - lastLive > 250) { lastLive = now; updateLive(); }
+  }
+  if (moodFw && moodView.visible) {
+    if (moodFw.tick(dt)) { moodFw = null; setShell('28').catch(e => console.error(e)); }   // replay ended: start over
+    else { moodView.view.setScreen(moodFw.frame()); moodView.view.setEdge(moodFw.edgePx()); }
   }
   if (sim && simVisible) { sim.tick(dt); simCtx.putImageData(sim.frame(), 0, 0); }
   for (const v of views) if (v.visible) v.view.render(now);

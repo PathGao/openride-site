@@ -1,7 +1,7 @@
 {
  "openride": {
-  "commit": "273ee81b3dcb3881317a7eba527755fab3cd6e92",
-  "date": "2026-12-01T18:06:09+08:00",
+  "commit": "66872f181215d400be52c6a97bb9063d184bcb9c",
+  "date": "2026-12-01T20:49:53+08:00",
   "branch": "integrate"
  },
  "screens": {
@@ -329,9 +329,39 @@
     "title": "地图·OSM 矢量（白天）"
    },
    {
+    "file": "gen/screens/320x480/30-light-power-z4.png",
+    "name": "30-light-power-z4",
+    "title": "光边·功率区间 Z4"
+   },
+   {
+    "file": "gen/screens/320x480/31-light-turn-left.png",
+    "name": "31-light-turn-left",
+    "title": "光边·左转"
+   },
+   {
+    "file": "gen/screens/320x480/32-light-shift-up.png",
+    "name": "32-light-shift-up",
+    "title": "光边·建议换重档"
+   },
+   {
+    "file": "gen/screens/320x480/33-light-radar-fast.png",
+    "name": "33-light-radar-fast",
+    "title": "光边·来车快速接近"
+   },
+   {
+    "file": "gen/screens/320x480/34-light-night.png",
+    "name": "34-light-night",
+    "title": "光边·夜间"
+   },
+   {
     "file": "gen/screens/320x480/replay-030s-data.png",
     "name": "replay-030s-data",
     "title": "回放·30 秒"
+   },
+   {
+    "file": "gen/screens/320x480/replay-120s-light.png",
+    "name": "replay-120s-light",
+    "title": "回放·光边"
    },
    {
     "file": "gen/screens/320x480/replay-120s-map.png",
@@ -349,14 +379,34 @@
     "title": "回放·偏航"
    },
    {
+    "file": "gen/screens/320x480/replay-radar-fast-light.png",
+    "name": "replay-radar-fast-light",
+    "title": "replay-radar-fast-light"
+   },
+   {
     "file": "gen/screens/320x480/replay-radar-fast.png",
     "name": "replay-radar-fast",
     "title": "回放·来车快速接近"
    },
    {
+    "file": "gen/screens/320x480/replay-radar-near-light.png",
+    "name": "replay-radar-near-light",
+    "title": "replay-radar-near-light"
+   },
+   {
     "file": "gen/screens/320x480/replay-radar-near.png",
     "name": "replay-radar-near",
     "title": "回放·来车接近"
+   },
+   {
+    "file": "gen/screens/320x480/replay-shift-easier-light.png",
+    "name": "replay-shift-easier-light",
+    "title": "replay-shift-easier-light"
+   },
+   {
+    "file": "gen/screens/320x480/replay-shift-harder-light.png",
+    "name": "replay-shift-harder-light",
+    "title": "replay-shift-harder-light"
    },
    {
     "file": "gen/screens/320x480/replay-tunnel-dr.png",
@@ -372,15 +422,19 @@
  },
  "app": [
   {
-   "file": "gen/app/01-settings.png",
-   "title": "码表设置（未连接）"
-  },
-  {
-   "file": "gen/app/02-settings-demo.png",
+   "file": "gen/app/settings-light.png",
    "title": "码表设置（连着演示码表）"
   },
   {
-   "file": "gen/app/03-record.png",
+   "file": "gen/app/settings-light-2.png",
+   "title": "码表设置（往下翻）"
+  },
+  {
+   "file": "gen/app/settings-dark.png",
+   "title": "码表设置（深色主题）"
+  },
+  {
+   "file": "gen/app/record-light.png",
    "title": "录骑行数据"
   }
  ],

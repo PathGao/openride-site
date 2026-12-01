@@ -2,7 +2,7 @@
 # Regenerate site/gen/ from an openride checkout. Everything in site/gen/ comes from here; nothing there is edited by hand.
 #   OPENRIDE=../openride-wt/integrate scripts/gen.sh          (default OPENRIDE: ../openride)
 # Needs the openride toolchain (.toolchain/env.sh): KiCad 9 (kicad-cli + its Python), InteractiveHtmlBom, Emscripten,
-# cmake + ninja, node, the Android emulator. Steps can be skipped: SKIP="wasm board app" scripts/gen.sh
+# cmake + ninja, node. Steps can be skipped: SKIP="wasm board" scripts/gen.sh
 set -euo pipefail
 SITE="$(cd "$(dirname "$0")/.." && pwd)"
 OPENRIDE="$(cd "${OPENRIDE:-$SITE/../openride}" && pwd)"
@@ -19,8 +19,9 @@ w() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
 echo "== light animations"
 cp "$OPENRIDE/docs/design/light-animations.json" "$OUT/light-animations.json"
 
-echo "== enclosure"
-cp "$OPENRIDE/hardware/enclosure/out/assembly.glb" "$OUT/device.glb"
+echo "== enclosures (2.8 and 3.5 inch)"
+rm -f "$OUT/device.glb"
+for s in 28 35; do cp "$OPENRIDE/hardware/enclosure/out/$s/assembly.glb" "$OUT/device-$s.glb"; done
 
 echo "== firmware screenshots"
 rm -rf "$OUT/screens"
@@ -47,10 +48,11 @@ if ! skip wasm; then
   cp "$BUILD/wasm/fw.js" "$BUILD/wasm/fw.wasm" "$BUILD/wasm/fw.data" "$OUT/"
 fi
 
-if ! skip app; then
-  echo "== Android app screenshots (own emulator, a few minutes)"
-  OPENRIDE="$OPENRIDE" "$SITE/scripts/app_shots.sh"
-fi
+echo "== Android app screenshots (openride android/screenshots, docs/ANDROID.md)"
+rm -rf "$OUT/app"
+mkdir -p "$OUT/app"
+# settings-disconnected.png is left out: at 66872f1 it is a blank frame taken before the page drew
+for f in settings-light settings-light-2 settings-dark record-light; do cp "$OPENRIDE/android/screenshots/$f.png" "$OUT/app/"; done
 
 echo "== manifest"
 node "$SITE/scripts/manifest.mjs" "$OPENRIDE" "$OUT"
