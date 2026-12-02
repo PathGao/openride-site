@@ -375,7 +375,7 @@ bindKeyboard(() => sim, () => simOn.visible);
 
 // ---------- 3D models: the two shells and every board with a 3D view ----------
 const MODELS = [
-  { id: 'shell', name: '外壳 v4 草案', glb: V4GLB, shell: true, note: '外壳 v4 草案的外观模型，尺寸取自草案图纸（126.0 × 65.8 × 19.8 mm），不是生产图纸。拆开看后盖、电池、主板和它下沿的 12 个灯位、下巴光带、屏和额头的心情件。' },
+  { id: 'shell', name: '外壳 v4 草案', glb: V4GLB, shell: true, note: '外壳 v4 草案的外观模型，尺寸取自草案图纸（126.0 × 65.8 × 19.8 mm），不是生产图纸。拆开看后盖、电池、主板和它下沿的 12 个灯位、下巴光带、屏、额头的心情件和它下面的 GNSS 陶瓷贴片。' },
   ...(manifest.boards || []).map(b => ({ id: b.file, name: b.title, glb: b.file,
     note: b.file.includes('mainboard') ? '主板：思澈 SF32LB57 模组版，元件已摆好，还没有布线，所以看不到走线。两种外壳共用这一块。' : `${b.title}，由 kicad-cli 从 openride 的 hardware 目录导出。` })),
 ];

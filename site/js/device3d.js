@@ -71,7 +71,7 @@ export function setMood(canvas) {
 }
 
 // Parts that move together when the device comes apart. Every other part is its own layer.
-const group = k => /^led_|^board$/.test(k) ? 'board' : /^key_/.test(k) ? 'keys' : /^(outlet|outlet_holes|als)$/.test(k) ? 'front_shell'
+const group = k => /^led_|^board$/.test(k) ? 'board' : /^gnss/.test(k) ? 'gnss' : /^key_/.test(k) ? 'keys' : /^(outlet|outlet_holes|als)$/.test(k) ? 'front_shell'
   : /^(mount|usb_cap|screws)$/.test(k) ? 'back_cover' : /^(glass|screen)$/.test(k) ? 'glass' : k;
 const FINISH = {
   front_shell: { roughness: 0.72 }, back_cover: { roughness: 0.78 }, keys: { roughness: 0.6 }, mount: { roughness: 0.7 },

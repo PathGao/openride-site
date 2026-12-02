@@ -4,7 +4,7 @@
 #   . ../openride/.toolchain/env.sh && "$CAD_VENV/Scripts/python" scripts/v4glb.py site/img/shell-v4.glb
 # Parts (node names the page uses): front_shell, back_cover, band (the chin light band), mood, glass, screen, key_K1..K4,
 # outlet, outlet_holes, als, mount, usb_cap, screws, and the inside for the exploded view: board, led_0..led_11
-# (left to right, the firmware's 12 logical light positions), battery, lcm, gnss. mm in, metres out; x right, y up,
+# (left to right, the firmware's 12 logical light positions), battery, lcm, gnss (the ceramic patch) with gnss_carrier and gnss_ipex. mm in, metres out; x right, y up,
 # z toward the viewer.
 import sys, os, math
 V4 = os.environ.get("V4_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../openride-notes/enclosure-v3/v4")
@@ -112,8 +112,13 @@ B = v4.BAT
 battery = box(B[0], B[1], v4.BACK + v4.FOAM, B[2], B[3], v4.BACK + v4.FOAM + v4.BATT_T)
 L = v4.LCM
 lcm = box(L[0], L[1], v4.Z_LCM0, L[2], L[3], v4.Z_LCM0 + v4.LCM_T)
+# GNSS: Hongxin HXT182122TC-A patch (18x18x2 L5 under 12x12x2 L1) facing out under the mood piece, on a 24x18x0.8
+# carrier with its IPEX socket beside the patch (the coax runs down to the board, not modelled)
 F = v4.GFPC
-gnss = box(F[0], F[1], T - 1.95, F[2], F[3], T - 1.8)
+gy, gz = (F[1] + F[3]) / 2, T - 1.9
+gnss = box(-9, gy - 9, gz - 4.0, 9, gy + 9, gz - 2.0).union(box(-6, gy - 6, gz - 2.0, 6, gy + 6, gz))
+gnss_carrier = box(-12, gy - 9, gz - 4.8, 12, gy + 9, gz - 4.0)
+gnss_ipex = box(9.5, gy - 1.5, gz - 4.0, 12, gy + 1.5, gz - 2.75)
 leds = {f"led_{i}": box(x - 1.0, v4.BOARD_EDGE, 11.2, x + 1.0, v4.BOARD_EDGE + 0.9, 12.0)
         for i, x in enumerate(-W + 6 + k * (2 * W - 12) / 11 for k in range(12))}
 
@@ -122,7 +127,7 @@ parts = [("front_shell", front, LINEN), ("back_cover", back_cover, "#e4ddcd"), (
          ("glass", glass, "#0e1013"), ("screen", screen, "#1e2630"), *[(k, v, LINEN_D) for k, v in keys.items()],
          ("outlet", outlet, "#d3cab5"), ("outlet_holes", holes, "#3a3631"), ("als", als, "#2b2f36"), ("mount", mount, LINEN_D),
          ("usb_cap", usb, "#3a3a3a"), ("screws", screws, "#8a8a88"), ("board", board, "#2f6f4f"),
-         *[(k, v, "#f0b030") for k, v in leds.items()], ("battery", battery, "#c9b98f"), ("lcm", lcm, "#2a3240"), ("gnss", gnss, "#c87a2a")]
+         *[(k, v, "#f0b030") for k, v in leds.items()], ("battery", battery, "#c9b98f"), ("lcm", lcm, "#2a3240"), ("gnss", gnss, "#d8cdb8"), ("gnss_carrier", gnss_carrier, "#2f6f4f"), ("gnss_ipex", gnss_ipex, "#b8b8b4")]
 
 sc = trimesh.Scene()
 for name, wp, col in parts:
