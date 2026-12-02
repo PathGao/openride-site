@@ -24,13 +24,16 @@ async function skipTo(fw, s) {
   fw.speed(4);
 }
 
-const [manifest, lightDoc, R] = await Promise.all(['gen/manifest.json', 'gen/light-animations.json', 'gen/render/renders.json']
+const [manifest, lightDoc, R, F4] = await Promise.all(['gen/manifest.json', 'gen/light-animations.json', 'gen/render/renders.json', 'img/front-v4.json']
   .map(p => fetch(u(p)).then(r => r.json())));
 // every file the manifest names, versioned (ver.js)
 for (const list of [...Object.values(manifest.screens), manifest.app || [], manifest.boards || []]) for (const a of list) a.file = u(a.file);
 const src = manifest.openride;
 $('#foot-src').textContent = `页面内容由脚本从 openride 仓库 ${src.branch} 分支 ${src.commit.slice(0, 7)}（${src.date.slice(0, 10)}）的构建产物生成，码表图由外壳模型渲染。`;
+// FRONT: the old enclosure's renders, kept where the light edge or the firmware's five keys are shown on the device.
+// V4: the v4 draft drawing, for every still screenshot.
 const FRONT = { '35': [u('gen/render/front-35.webp'), R['front-35']], '28': [u('gen/render/front-28.webp'), R['front-28']] };
+const V4 = [u('img/front-v4.svg'), F4];
 document.documentElement.style.setProperty('--front-ratio', R['front-35'].w / R['front-35'].h);
 
 // ---------- section index and header theme, from the scroll position ----------
@@ -38,7 +41,7 @@ document.documentElement.style.setProperty('--front-ratio', R['front-35'].w / R[
 // frame at most), not with an observer on a zero-height line, which never reported an intersection.
 const bar = $('.bar'), toc = $('#toc'), secs = $$('main > section[data-toc]');
 const tocLinks = s => `<a href="#${s.id}"><span>${s.dataset.toc}</span></a>`;
-toc.innerHTML = secs.map(tocLinks).join('');
+toc.innerHTML = '<p class="toc-title">目录</p>' + secs.map(tocLinks).join('');
 $('#toc-sheet nav').innerHTML = secs.map(tocLinks).join('');
 $$('#toc-sheet a').forEach(a => a.addEventListener('click', () => $('#toc-sheet').hidePopover()));
 const themed = [...secs, $('.foot')];
@@ -113,16 +116,10 @@ three.then(async ({ Device3D, HERO_POSE }) => {
   hero.light('boot', '');   // the light edge comes on with the firmware's start-up animation
 }).catch(e => console.error('3D:', e));
 
-// ---------- shell: the two shells side by side at the same scale ----------
-for (const [s, name, size] of [['28', '2.8 寸', '240x320'], ['35', '3.5 寸', '320x480']]) {
-  const shotFile = manifest.screens[size].find(x => x.name === '04-data-8-night')?.file;
-  const fig = document.createElement('figure');
-  fig.style.setProperty('--h', R[`front-${s}`].h);
-  $('#shell-sizes').append(fig);
-  const [w, h] = size.split('x');
-  new DeviceFront(fig, FRONT[s][1], { src: FRONT[s][0], screen: shotFile, alt: `${name}码表正面`, w, h });
-  fig.insertAdjacentHTML('beforeend', `<figcaption>${name} · ${size.replace('x', '×')}</figcaption>`);
-}
+// ---------- shell: the v4 draft's front with a screenshot on its screen ----------
+{ const fig = $('#shell-front');
+  new DeviceFront(fig, V4[1], { src: V4[0], screen: manifest.screens['320x480'].find(x => x.name === '02-data-4')?.file, alt: '外壳草案正面：额头复古心情件，下巴烟灰光带，左右各两个侧键' });
+  fig.append(fig.querySelector('figcaption')); }
 
 // ---------- light edge ----------
 const STEPS = [
@@ -186,17 +183,19 @@ let rideFw = null;
 const ride = setupRide({ inView, getHero: () => hero, getLight: () => rideFw, front: FRONT['35'] });
 fwReady.then(() => startFirmware({ w: 240, h: 320, replay: false })).then(f => { rideFw = f; }).catch(e => console.error(e));
 
-// ---------- mood piece designs ----------
+// ---------- mood piece designs: printed on the v4 draft's mood piece and shown flat ----------
 const flat = $('#mood-flat');
+const moodFront = new DeviceFront($('#mood-view'), V4[1], { src: u('img/front-v4-blank.svg'), mood: 'data:,',
+  screen: manifest.screens['320x480'].find(x => x.name === '03-data-8-day')?.file, alt: '' });
 function showDesign(d, b) {
   press($('#mood-designs'), b);
-  const img = $('#mood-img');
-  img.src = u(`gen/render/mood-${d.id}.webp`); img.alt = `心情件「${d.name}」装在码表上`;
   $('#mood-name').textContent = d.name;
   $('#mood-desc').textContent = d.desc;
   drawDesign(flat, d);
+  moodFront.setMood(flat.toDataURL());
+  $('#mood-view').setAttribute('aria-label', `心情件「${d.name}」装在外壳草案上`);
   flat.setAttribute('aria-label', `心情件「${d.name}」平面图`);
-  if (!RM) animate([img, flat], { opacity: [0.3, 1] }, { duration: 0.35 });
+  if (!RM) animate([$('#mood-view .df-mood'), flat], { opacity: [0.3, 1] }, { duration: 0.35 });
 }
 DESIGNS.forEach((d, i) => {
   const b = document.createElement('button');
@@ -205,9 +204,7 @@ DESIGNS.forEach((d, i) => {
   $('#mood-designs').append(b);
   if (i === 0) showDesign(d, b);
 });
-document.fonts?.ready.then(() => drawDesign(flat, DESIGNS.find(d => d.name === $('#mood-name').textContent)));
-// fetch the other designs' pictures once the section is near, so switching shows them at once
-{ const stop = inView($('#mood'), () => { DESIGNS.forEach(d => { new Image().src = u(`gen/render/mood-${d.id}.webp`); }); stop(); }, { margin: '0px 0px 600px 0px', amount: 0 }); }
+document.fonts?.ready.then(() => { drawDesign(flat, DESIGNS.find(d => d.name === $('#mood-name').textContent)); moodFront.setMood(flat.toDataURL()); });
 
 // ---------- screenshots in the device ----------
 // The page picks shots by name and puts them on the render's screen, so a new firmware or enclosure only needs
@@ -218,7 +215,7 @@ function devices(host, names) {
   for (const s of names.map(n => by[n]).filter(Boolean)) {
     const fig = document.createElement('figure');
     host.append(fig);
-    new DeviceFront(fig, FRONT['35'][1], { src: FRONT['35'][0], screen: s.file, alt: s.title });
+    new DeviceFront(fig, V4[1], { src: V4[0], screen: s.file, alt: s.title });
     fig.insertAdjacentHTML('beforeend', `<figcaption>${s.title}</figcaption>`);
   }
 }
@@ -340,8 +337,8 @@ bindKeyboard(() => sim, () => simOn.visible);
 
 // ---------- 3D models: the two shells and every board with a 3D view ----------
 const MODELS = [
-  { id: 'shell-35', name: '外壳 3.5 寸', glb: u('gen/device-35.glb'), shell: true, note: '3.5 寸长壳。光边块和心情件挂在内壳外面；拆开看内外两层外壳和里面的主板、电池。' },
-  { id: 'shell-28', name: '外壳 2.8 寸', glb: u('gen/device-28.glb'), shell: true, note: '2.8 寸短壳，光边块和 3.5 寸一样，机身短一截。' },
+  { id: 'shell-35', name: '外壳 3.5 寸', glb: u('gen/device-35.glb'), shell: true, note: '旧版 3.5 寸外壳：光边块在屏幕上方，心情件嵌在光边块中间。拆开看内外两层外壳和里面的主板、电池。' },
+  { id: 'shell-28', name: '外壳 2.8 寸', glb: u('gen/device-28.glb'), shell: true, note: '旧版 2.8 寸外壳，光边块和 3.5 寸一样，机身短一截。' },
   ...(manifest.boards || []).map(b => ({ id: b.file, name: b.title, glb: b.file,
     note: b.file.includes('mainboard') ? '主板：思澈 SF32LB57 模组版，元件已摆好，还没有布线，所以看不到走线。两种外壳共用这一块。' : `${b.title}，由 kicad-cli 从 openride 的 hardware 目录导出。` })),
 ];
@@ -401,10 +398,11 @@ if (!RM) {
   for (const sec of $$('.block .wrap')) {
     const els = [...sec.querySelectorAll(':scope > .eyebrow, :scope > h2, :scope > .lede, :scope > div > .eyebrow, :scope > div > h2, :scope > div > .lede')];
     els.forEach(e => e.setAttribute('data-in', ''));
-    once(sec, () => animate(els, { opacity: [0, 1], y: [24, 0] }, { duration: 0.6, ease: [0.2, 0.8, 0.2, 1], delay: stagger(0.05) }));
+    // triggered by the heading, not by the whole block: a block taller than five windows never shows 20 % of itself
+    if (els.length) once(els[0], () => animate(els, { opacity: [0, 1], y: [24, 0] }, { duration: 0.6, ease: [0.2, 0.8, 0.2, 1], delay: stagger(0.05) }), 0.5);
   }
   // devices with screenshots: settle from slightly lower, one after another
-  for (const box of $$('.devices, .sizes, .views')) {
+  for (const box of $$('.devices, .shell-view')) {
     const figs = [...box.children];
     figs.forEach(f => f.setAttribute('data-in', ''));
     once(box, () => animate(figs, { opacity: [0, 1], y: [32, 0] }, { type: 'spring', stiffness: 260, damping: 30, delay: stagger(0.07) }));

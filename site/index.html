@@ -9,7 +9,7 @@
 <meta name="build" content="__V__">
 <meta property="og:title" content="OpenRide · 开源码表">
 <meta property="og:description" content="三区光边、骑行模型、心情件、高德和 OSM 地图。从电路板到 App 全部开源，浏览器里就能试玩真固件。">
-<meta property="og:image" content="https://pathgao.github.io/openride-site/gen/render/q45-35.webp">
+<meta property="og:image" content="https://pathgao.github.io/openride-site/img/og-front-v4.png">
 <meta property="og:url" content="https://pathgao.github.io/openride-site/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -47,11 +47,11 @@
     <div class="hero-text">
       <h1 id="hero-h">OpenRide</h1>
       <p class="sub">开源码表</p>
-      <p class="lede">屏幕上方一整块光边：转向、换挡、心率区间，不低头也看得到。从电路板到 App 全部开源。</p>
+      <p class="lede">屏幕下方一整条光带：转向、换挡、心率区间，不低头也看得到。从电路板到 App 全部开源。</p>
     </div>
     <div class="dev-stage" id="hero-stage">
       <img class="poster" src="gen/render/hero.webp?v=__V__" width="1600" height="2000" fetchpriority="high"
-           alt="OpenRide 3.5 寸码表：屏幕上方是分三区的光边块，中间是心情件">
+           alt="OpenRide 3.5 寸码表的 3D 模型，旧版外壳：光边在屏幕上方">
     </div>
     <div class="hero-foot">
       <div class="hero-row">
@@ -62,29 +62,25 @@
         </div>
       </div>
       <p class="fine" id="hero-status">屏幕和光边由浏览器里运行的固件驱动，正在加载…</p>
+      <p class="fine">3D 为旧版外壳（光边在屏幕上方），新外壳定稿后更新。</p>
     </div>
   </section>
 
   <section id="shell" class="night block" data-toc="外壳" aria-labelledby="shell-h">
     <div class="wrap">
       <p class="eyebrow">外壳</p>
-      <h2 id="shell-h">两种外壳，一块主板</h2>
+      <h2 id="shell-h">额头心情件，下巴光带</h2>
       <div class="shell">
-        <figure class="shell-view">
-          <img src="gen/render/q45-35.webp?v=__V__" alt="3.5 寸码表斜 45° 视图" loading="lazy" width="1200" height="1500">
-        </figure>
-        <div>
-          <p class="lede small">2.8 寸短壳和 3.5 寸长壳共用一块思澈 SF32LB57 模组主板。北斗加 GPS 双频定位，蓝牙和 ANT+，扬声器。</p>
-          <p class="lede small">内外两层外壳：电子件全封在内壳里，防水只靠内壳。光边块和心情件挂在外面，换件不用开壳。</p>
-          <p class="fine">可以转动的模型在页面最后的「3D 模型」。</p>
-          <div class="sizes" id="shell-sizes"></div>
+        <div class="shell-view">
+          <figure id="shell-front"><figcaption>正面</figcaption></figure>
+          <figure><img src="img/side-v4.svg?v=__V__" alt="外壳草案右侧面：两个侧键、出声口，背面是 Garmin 卡座" width="270" height="1056" loading="lazy"><figcaption>右侧</figcaption></figure>
+          <figure><img src="img/back-v4.svg?v=__V__" alt="外壳草案背面：Garmin 卡座、两颗螺丝、USB-C 塞盖" width="606" height="1056" loading="lazy"><figcaption>背面</figcaption></figure>
         </div>
-      </div>
-      <div class="views">
-        <figure><img src="gen/render/front-lit-35.webp?v=__V__" alt="正面" loading="lazy"><figcaption>正面</figcaption></figure>
-        <figure><img src="gen/render/side-35.webp?v=__V__" alt="侧面" loading="lazy"><figcaption>侧面</figcaption></figure>
-        <figure><img src="gen/render/back-35.webp?v=__V__" alt="背面" loading="lazy"><figcaption>背面</figcaption></figure>
-        <figure class="wide"><img src="gen/render/exploded-35.webp?v=__V__" alt="拆开" loading="lazy"><figcaption>拆开</figcaption></figure>
+        <div>
+          <p class="lede small">2.8 寸和 3.5 寸两种半反半透屏共用一块思澈 SF32LB57 模组主板，3.5 寸是主力。北斗加 GPS 双频定位，蓝牙和 ANT+，扬声器。</p>
+          <p class="lede small">外壳还是草案，在打磨中：屏正装，额头是可替换的心情件，GNSS 陶瓷贴片在它下面；下巴是一整条梯形烟灰光带；四个侧键，左边 K1、K2，右边 K3、K4，没有下巴主键。</p>
+          <p class="fine">左边是外壳草案的平面图，同一比例，屏幕上是模拟器截图。页面最后的「3D 模型」还是旧版外壳，新外壳定稿后更新。</p>
+        </div>
       </div>
     </div>
   </section>
@@ -93,7 +89,8 @@
     <div class="wrap">
       <p class="eyebrow">独有设计 01 · 三区光边</p>
       <h2 id="edge-h">余光就能看懂</h2>
-      <p class="lede small">光边块背后两道挡光筋分出左肩、中区、右肩。点一项，码表用固件的光边引擎播一遍；码表在本节里一直留在屏幕上。</p>
+      <p class="lede small">光边是屏幕下方下巴上的一整条梯形烟灰光带，分左肩、中区、右肩三区。点一项，码表用固件的光边引擎播一遍；码表在本节里一直留在屏幕上。</p>
+      <p class="fine">下面的码表图和光边动画还是旧版外壳（光边在屏幕上方），新外壳定稿后更新。</p>
       <div class="edge">
         <div class="edge-sticky"><div class="edge-front" id="edge-front"></div></div>
         <div class="edge-controls">
@@ -121,6 +118,7 @@
         </div>
         <div class="cells" id="ride-cells"></div>
       </div>
+      <p class="fine">换挡建议旁的小图是旧版外壳的光边（在屏幕上方），新外壳定稿后更新。</p>
       <h3 id="try-h" class="h3">自己调</h3>
       <p class="lede small">滑块直接喂给固件里同一段 <code>core/model.c</code>。骑手设定：CP 250 W、W′ 20 kJ、FTP 250 W、平路目标 200 W，2×11 变速。速度按 80 kg、风阻面积 0.32 m² 估算。每 0.25 秒算一步，每步相当于骑 1 秒。</p>
       <div class="model">
@@ -152,16 +150,16 @@
 
   <section id="mood" class="day block" data-toc="心情件" aria-labelledby="mood-h">
     <div class="wrap mood">
-      <figure class="mood-view"><img id="mood-img" src="gen/render/mood-retro.webp?v=__V__" alt="" loading="lazy" width="1000" height="1250"></figure>
+      <figure class="mood-view" id="mood-view" role="img"></figure>
       <div>
         <p class="eyebrow">独有设计 03 · 心情件</p>
-        <h2 id="mood-h">光边中间，换一块心情</h2>
-        <p class="lede small">心情件是嵌在光边块中间的一块矩形件，挂在外壳外面，不碰密封。模板公开，自己打印、自己画。它正下方是卫星天线，所以不能用金属、碳纤维或导电涂料。</p>
+        <h2 id="mood-h">额头，换一块心情</h2>
+        <p class="lede small">心情件是码表额头上一块可替换的装饰件，接口和模板公开，自己打印、自己画。它下面是 GNSS 陶瓷贴片天线，所以不能用金属、碳纤维或导电涂料。</p>
         <div class="seg" id="mood-designs" role="group" aria-label="心情件设计"></div>
         <p class="mood-name" id="mood-name" aria-live="polite"></p>
         <p class="lede small" id="mood-desc"></p>
         <canvas class="mood-flat" id="mood-flat" width="768" height="256" role="img" aria-label="心情件设计平面图"></canvas>
-        <p class="fine">左边是装在码表上的效果，下面是这块件的平面图（3:1）。</p>
+        <p class="fine">码表图是装在外壳草案上的效果，下面是这块件的平面图（3:1）。</p>
       </div>
     </div>
   </section>
@@ -194,6 +192,7 @@
         <h2 id="plugins-h">插件开放全部固件接口</h2>
         <p class="lede small">手机上的任何 App 按公开协议就能往码表送数据格和提醒。码表端插件能用固件的全部接口，不做权限限制；固件本身也全部开源，想改什么都可以自己改、自己编译。</p>
         <p class="lede small">只有光边动画要过两条全局安全规则，对官方动画和插件一视同仁：每秒不超过 3 闪，不红蓝交替。点下面的按钮，右边的码表收到插件发来的提醒和光边动画。</p>
+        <p class="fine">码表图和光边还是旧版外壳（光边在屏幕上方），新外壳定稿后更新。</p>
         <div class="btn-row">
           <button type="button" data-plugin="plugin_tire_low">胎压低（插件示例）</button>
           <button type="button" data-plugin="plugin_police">红蓝爆闪</button>
@@ -208,12 +207,10 @@
     <div class="wrap">
       <p class="eyebrow">码表界面</p>
       <h2 id="screens-h">全部页面</h2>
-      <p class="lede small">模拟器里同一份固件画出的页面。先看最常用的几页，其余的展开看，两种屏各一套。</p>
+      <p class="lede small">模拟器里同一份固件画出的页面。上面一排是最常用的几页，下面是全部页面，两种屏各一套。</p>
       <div class="devices" id="screens-main"></div>
-      <details class="more"><summary>展开全部页面</summary>
-      <div class="seg" id="screens-size" role="group" aria-label="屏幕尺寸"><button type="button" aria-pressed="true" data-s="320x480">3.5 寸</button><button type="button" aria-pressed="false" data-s="240x320">2.8 寸</button></div>
+      <div class="seg all-size" id="screens-size" role="group" aria-label="屏幕尺寸"><button type="button" aria-pressed="true" data-s="320x480">3.5 寸</button><button type="button" aria-pressed="false" data-s="240x320">2.8 寸</button></div>
       <div class="shots grid" id="all-shots"></div>
-      </details>
     </div>
   </section>
 
@@ -231,10 +228,10 @@
     <div class="wrap">
       <p class="eyebrow">下一阶段 <span class="tag">尚未开始</span></p>
       <h2 id="next-h">把堵扩展件和配件联动</h2>
-      <p class="lede small">左右把堵各塞一个无线小模块：线性马达震动提醒、可选按键，端面整面发琥珀色光（中心是按键）。就是普通把堵的尺寸，端盖不比车把粗，电池、马达和电路都藏在管里，平把和弯把都能装。下面按 1:1 比例画出，硬件还没做。</p>
+      <p class="lede small">左右把堵各塞一个无线小模块：线性马达震动提醒、可选按键，端面整面发琥珀色光（中心是按键）。就是普通把堵的尺寸，端盖不比车把粗，电池、马达和电路都藏在管里，平把和弯把都能装。下面按比例画出，硬件还没做。</p>
       <div class="barends" id="barends"></div>
       <h3 class="h3">配件联动</h3>
-      <p class="lede small">码表把骑行事件广播给配件，尾灯、把堵、头盔灯和第三方设备按公开规范接入。目前只定了消息格式，配件端还没写。下面是示意。</p>
+      <p class="lede small">码表把骑行事件广播给配件，尾灯、把堵、头盔灯和第三方设备按公开规范接入。目前只定了消息格式，配件端还没写。下面是示意，码表画的是旧版外壳。</p>
       <div class="next-demo" id="next-demo"></div>
       <div class="btn-row">
         <button type="button" data-next="left">左转</button>
@@ -251,6 +248,7 @@
       <p class="eyebrow">试玩</p>
       <h2 id="play-h">在浏览器里按码表的键</h2>
       <p class="lede small">屏幕上跑的是和首屏同一份 WebAssembly 固件，独立运行。点码表旁边的按钮就是按那个键，长按也有效。<span class="kbd-hint">键盘：Esc 返回、↑ ↓ 翻页、Enter 开始·确认、← 自定义键（码表在屏幕上时有效）。</span></p>
+      <p class="fine">码表图是旧版外壳，按键按固件现在的 5 个键摆；新外壳定稿后更新。</p>
       <div class="play" id="play-dev"></div>
       <div class="play-opts">
         <label>屏幕 <select id="sim-size"><option value="320x480">3.5 寸</option><option value="240x320">2.8 寸</option></select></label>
@@ -265,6 +263,7 @@
       <p class="eyebrow">3D 模型</p>
       <h2 id="models-h">外壳和电路板，拖动转着看</h2>
       <p class="lede small">外壳来自 openride 的 CadQuery 图纸，电路板由 kicad-cli 从 KiCad 工程导出。拖动旋转，滚轮或双指缩放。</p>
+      <p class="fine">3D 为旧版外壳（光边在屏幕上方），新外壳定稿后更新。电路板是当前的。</p>
       <div class="seg" id="model-pick" role="group" aria-label="选择模型"></div>
       <div class="models">
         <div class="model-stage" id="model-stage"></div>

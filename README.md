@@ -2,17 +2,18 @@
 
 [openride](https://github.com/PathGao/openride) 开源码表的产品体验网站：https://pathgao.github.io/openride-site/
 
-首屏是一台 3D 码表，屏幕和光边由浏览器里运行的真固件驱动（openride 的 `firmware/ui` 和 `firmware/core` 用 Emscripten 编成 WebAssembly）。各节平铺：外壳、三区光边、骑行模型、心情件四款设计、地图、数据、插件、全部页面、App、下一阶段、试玩（整台码表正面，键旁就是按钮）、3D 模型（两种外壳和各块电路板）。左侧悬浮目录随滚动高亮（窄屏收进页头的「目录」按钮）。
+首屏是一台 3D 码表（旧版外壳），屏幕和光边由浏览器里运行的真固件驱动（openride 的 `firmware/ui` 和 `firmware/core` 用 Emscripten 编成 WebAssembly）。各节平铺：外壳草案、三区光边、骑行模型、心情件两款设计、地图、数据、插件、全部页面、App、下一阶段、试玩（整台码表正面，键旁就是按钮）、3D 模型（两种外壳和各块电路板）。左侧悬浮目录随滚动高亮（窄屏收进页头的「目录」按钮）。
 
 ## 目录
 
 | 路径 | 是什么 |
 |---|---|
 | `site/` | 网站本身，GitHub Pages 原样发布这个目录 |
-| `site/gen/` | 生成的文件，不手改：固件 WebAssembly、两种外壳（2.8 寸、3.5 寸）GLB、电路板 GLB（主板、两块屏转接板、开发板桥接板）、交互式 BOM、模拟器截图、App 截图、光边动画定义、码表渲染图 `render/`（正面、斜 45°、侧面、背面、拆开、四款心情件、首屏海报、把堵，2x，加 `renders.json` 记正面图里屏幕、光边 12 个灯位、三区和实体键的位置）、`manifest.json`（来源提交） |
+| `site/gen/` | 生成的文件，不手改：固件 WebAssembly、两种外壳（2.8 寸、3.5 寸）GLB、电路板 GLB（主板、两块屏转接板、开发板桥接板）、交互式 BOM、模拟器截图、App 截图、光边动画定义、旧版外壳渲染图 `render/`（两种外壳正面、首屏海报、把堵和车把，2x，加 `renders.json` 记正面图里屏幕、光边 12 个灯位、三区和实体键的位置）、`manifest.json`（来源提交） |
 | `wasm/` | 浏览器版固件的入口 `web_main.c` 和 CMake 工程，编译 openride 的源码，不复制 |
+| `site/img/` | 外壳 v4 草案的平面图（正面、正面空白心情件、右侧、背面，`front-v4.json` 记屏幕、侧键和心情件的位置），由 openride-notes 里的 v4 平面图脚本导出，不归 `gen.sh` 管；`og-front-v4.png` 是分享卡片图。新外壳定稿后整套替换 |
 | `scripts/gen.sh` | 从一个 openride 检出重新生成 `site/gen/` |
-| `scripts/render.mjs`、`render.html` | 用无头 Chrome 或 Edge 从外壳 GLB 渲出页面上所有码表图。页面在正面图上按 `renders.json` 叠固件屏幕、截图和光边发光，各处码表外形一致，换外壳重跑即全部更新 |
+| `scripts/render.mjs`、`render.html` | 用无头 Chrome 或 Edge 从旧版外壳 GLB 渲出光边、试玩和首屏用的码表图，以及把堵图。页面在正面图上按 `renders.json` 叠固件屏幕和光边发光。截图类的码表图改用 `site/img/` 的 v4 草案平面图 |
 | `scripts/serve.py` | 本地预览（不缓存） |
 
 ## 重新生成
@@ -44,7 +45,7 @@ python scripts/serve.py                                # http://127.0.0.1:8737/
 
 配色跟随码表（openride `docs/design/visual.md`）：深色段是夜间 B（深石板 `#0E1114`、圆角块 `#1A2026`、橙色读数 `#FF9A2E`），浅色段是白天 C（白底、细线、整格铺七级区间色）。橙色 `#FF8A00` 只用在「路」和主操作上。色值集中在 `site/css/site.css` 开头的 `:root`、`.night`、`.day`。
 
-动效用 Motion（motion.dev，MIT，从 jsDelivr 按固定版本加载）：只有进入视口时的轻微出场（`inView` + `animate`），没有固定舞台和滚动驱动的长动画。首屏入场用 CSS 动画，不等脚本。系统开了「减少动态效果」时不做出场动画。心情件四款设计（复古、赛博朋克、铭牌、原创形象「小轮」）在 `site/js/mood.js` 里用 canvas 画，同一张图既是渲染时的贴图，也是页面上的平面图。
+动效用 Motion（motion.dev，MIT，从 jsDelivr 按固定版本加载）：只有进入视口时的轻微出场（`inView` + `animate`），没有固定舞台和滚动驱动的长动画。首屏入场用 CSS 动画，不等脚本。系统开了「减少动态效果」时不做出场动画。心情件两款设计（复古、赛博朋克）在 `site/js/mood.js` 里用 canvas 画，同一张图既印在 v4 草案正面图的心情件上，也是页面上的平面图。
 
 ## 许可
 

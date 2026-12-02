@@ -217,25 +217,6 @@ export class Device3D {
   }
 
   setNameplate(hex) { this.nameplate?.material.color.set(hex); this.dirty = true; }
-  // a mood piece design (a canvas) printed on the piece's front: planar mapping over its front outline
-  setNameplateImage(canvas) {
-    const m = this.nameplate;
-    if (!m) return;
-    const g = m.geometry, p = g.attributes.position;
-    g.computeBoundingBox();
-    const b = g.boundingBox, uv = new Float32Array(p.count * 2);
-    for (let i = 0; i < p.count; i++) {
-      uv[2 * i] = (p.getX(i) - b.min.x) / (b.max.x - b.min.x);
-      uv[2 * i + 1] = (p.getY(i) - b.min.y) / (b.max.y - b.min.y);
-    }
-    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
-    Object.assign(m.material, { map: tex, color: new THREE.Color('#ffffff'), flatShading: false, roughness: 0.45 });
-    m.material.needsUpdate = true;
-    this.dirty = true;
-  }
   setEdgeBase(hex, opacity) { if (this.edgeU) { this.edgeU.base.value.set(hex); this.edgeU.uAlpha.value = opacity; this.dirty = true; } }
 
   // the scroll story and the controls: turn about the vertical axis, tilt, and 0..1 apart (front to back, in stacking order)

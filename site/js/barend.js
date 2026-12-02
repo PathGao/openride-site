@@ -27,7 +27,7 @@ function svgFor(b) {
     <rect fill="url(#tp-${id})" x="${end - 10 * K}" y="${cy - r}" width="${10 * K}" height="${r - bore}"/>
     <rect fill="url(#tp-${id})" x="${end - 10 * K}" y="${cy + bore}" width="${10 * K}" height="${r - bore}"/>` : '';
   const faceX = end + capL;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${b.title}把堵，1:1 比例：车把外径 ${b.od} 毫米，端盖 ${b.cap} 毫米，端面除中心按键外整面发光">
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${b.title}把堵，按比例：车把外径 ${b.od} 毫米，端盖 ${b.cap} 毫米，端面除中心按键外整面发光">
   <defs>
     ${b.tape ? `<pattern id="tp-${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#3B2C22"/><rect width="3" height="7" fill="#4E3A2C"/></pattern>` : ''}
     <radialGradient id="face-${id}"><stop offset="0.28" stop-color="#FFE3A3"/><stop offset="0.75" stop-color="#FFB000"/><stop offset="1" stop-color="#E08A00"/></radialGradient>
@@ -73,5 +73,5 @@ function svgFor(b) {
 
 export function drawBarEnds(host) {
   host.innerHTML = BARS.map(b => `<figure class="barend"><h3>${b.title}</h3><p>${b.text}</p><img class="barend-r" src="${u(`gen/render/barend-${b.id}.webp`)}" alt="${b.title}把堵渲染图：端面整面亮起，中心是按键" width="1000" height="640" loading="lazy">${svgFor(b)}</figure>`).join('') +
-    `<p class="fine" style="grid-column: 1 / -1">上面是 3D 渲染，下面是 1:1 尺寸图<span class="desk-only">（每毫米 ${K} 像素）</span>：左边沿车把剖开，右边从把堵端面看。端面除中心直径 ${BTN} mm 的按键外整面发光。管内的电池、马达和电路板位置是示意，元件还没选型。</p>`;
+    `<p class="fine" style="grid-column: 1 / -1">上面是 3D 渲染，下面是按比例画的尺寸图<span class="desk-only">（每毫米 ${K} 像素）</span>：左边沿车把剖开，右边从把堵端面看。端面除中心直径 ${BTN} mm 的按键外整面发光。管内的电池、马达和电路板位置是示意，元件还没选型。</p>`;
 }

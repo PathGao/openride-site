@@ -76,6 +76,7 @@ button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-colo
 
 /* section index: a short line and the section's name for each section; the current one long and bright */
 .toc { position: fixed; left: 20px; top: 50%; translate: 0 -50%; z-index: 15; display: grid; gap: 2px; }
+.toc-title { margin: 0 0 6px; font: 700 12px var(--body); letter-spacing: .08em; color: var(--toc-on); opacity: .7; }
 .toc a { display: flex; align-items: center; gap: 10px; height: 26px; text-decoration: none; color: #8D97A1; font: 500 13px var(--body); }
 .toc a::before { content: ''; flex: none; width: 12px; height: 2px; border-radius: 1px; background: currentColor; opacity: .6; transition: width .25s, opacity .25s; }
 .toc a:hover { color: var(--toc-on); }
@@ -116,6 +117,7 @@ button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-colo
 .df-glow { position: absolute; z-index: 3; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--c, #000) 60%, #fff) 0%, var(--c, #000) 22%, color-mix(in srgb, var(--c, #000) 60%, transparent) 50%, transparent 100%);
   mix-blend-mode: screen; opacity: 0; filter: blur(1.2cqi); }
+.df-mood { position: absolute; z-index: 2; display: block; overflow: visible; }
 .df-hit { position: absolute; z-index: 4; aspect-ratio: 1.4; translate: -50% -50%; padding: 0; border: 0; border-radius: 40%; background: transparent; }
 .df-hit:hover { background: #ffffff12; }
 .df-crop { position: relative; overflow: hidden; width: 100%; }
@@ -123,18 +125,18 @@ button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-colo
 
 /* shell */
 .shell { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; align-items: center; margin-top: 28px; }
-.shell-view { background: radial-gradient(60% 55% at 50% 50%, #1A2026, #0E1114 75%); border-radius: var(--r); aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
-.shell-view img { width: 100%; height: 100%; object-fit: contain; padding: 4%; }
-.sizes { display: flex; align-items: flex-end; gap: 32px; margin-top: 28px; }
-.sizes figure { width: calc(var(--h) / 1180 * 150px); }
-.views { display: grid; grid-template-columns: repeat(3, minmax(0, 0.6fr)) minmax(0, 1.4fr); gap: 20px; align-items: end; margin-top: 48px; }
-.views img { display: block; width: 100%; height: auto; max-height: 360px; object-fit: contain; }
-.views figcaption { color: var(--fg2); font-size: 13px; margin-top: 10px; text-align: center; }
-.sizes figcaption, .devices figcaption { color: var(--fg2); font-size: 13px; margin-top: 10px; text-align: center; }
+/* the v4 draft's front, right side and back at one scale (the three drawings are 606, 270 and 606 px wide) */
+.shell-view { display: flex; align-items: flex-end; gap: 4%; }
+.shell-view figure { margin: 0; flex: 606 1 0; min-width: 0; }
+.shell-view figure:nth-child(2) { flex-grow: 270; }
+.shell-view img { display: block; width: 100%; height: auto; }
+.shell-view figcaption { text-align: center; color: var(--fg2); font-size: 13px; margin-top: 10px; }
+.devices figcaption { color: var(--fg2); font-size: 13px; margin-top: 10px; text-align: center; }
 
 /* light edge: the device stays on screen beside the buttons (sticky within this section only) */
 .edge { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 56px; align-items: start; margin-top: 32px; }
-.edge-sticky { position: sticky; top: 72px; display: grid; place-items: center; min-height: calc(100svh - 96px); }
+/* the device's top lines up with the first step, so the light and the buttons are side by side from the start */
+.edge-sticky { position: sticky; top: 72px; display: grid; justify-items: center; margin-top: 24px; }
 .edge-front { width: min(340px, calc(min(62svh, 100svh - 140px) * var(--front-ratio, .49))); }
 .steps { list-style: none; padding: 0; margin-top: 24px; display: grid; }
 .steps li { border-top: 1px solid var(--line); padding: 4px 0 10px; }
@@ -184,7 +186,7 @@ button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-colo
 .cell.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; }
 .cell .bar-w { height: 8px; background: var(--card-2); border-radius: 4px; margin-top: 10px; overflow: hidden; }
 .cell .bar-w div { height: 100%; background: #141414; width: 100%; transform-origin: left; transition: transform .3s; }
-.cell .mini { width: 150px; background: #0E1114; border-radius: 10px; padding: 8px 10px 0; }
+.cell .mini { width: 220px; background: #0E1114; border-radius: 10px; padding: 8px 10px 0; }
 .cell .adv { font: 700 22px var(--head); }
 
 .model { display: grid; grid-template-columns: 340px 1fr; gap: 56px; margin-top: 28px; }
@@ -216,8 +218,8 @@ button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-colo
 
 /* mood */
 .mood { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
-.mood-view { background: radial-gradient(55% 50% at 50% 50%, #F4F2EE, #fff 70%); border-radius: var(--r); }
-.mood-view img { display: block; width: 100%; height: auto; mask-image: linear-gradient(#000 72%, transparent); }   /* a close-up of the top: fades out instead of a hard cut */
+/* the top of the device, the mood piece large: fades out below instead of a hard cut */
+.mood-view { margin: 0 auto; width: min(100%, 420px); aspect-ratio: 606 / 640; overflow: hidden; mask-image: linear-gradient(#000 78%, transparent); }
 #mood-designs { margin-top: 24px; }
 .mood-name { font: 900 clamp(32px, 4vw, 52px)/1.1 var(--head); margin-top: 20px; }
 .mood-flat { display: block; width: 100%; max-width: 480px; height: auto; aspect-ratio: 3; margin-top: 18px; border-radius: 8px; box-shadow: 0 0 0 1px var(--line), 0 14px 30px #0000001a; }
@@ -228,8 +230,12 @@ button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-colo
 .shots { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 24px; }
 .shots figure { margin: 0; }
 .shots img { display: block; width: 220px; height: auto; border-radius: 8px; }
+/* each screenshot is a screen of its own: a thin dark bezel and a soft shadow, so a white day screen does not melt
+   into the white page */
+.shots.grid img { box-sizing: border-box; padding: 4px; background: #14171A; border-radius: 10px;
+  box-shadow: 0 0 0 1px #00000026, 0 2px 4px #0000001a, 0 12px 28px #00000029; }
 .shots figcaption { color: var(--fg2); font-size: 13px; margin-top: 8px; }
-.shots.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px; }
+.shots.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 20px; }
 .shots.grid img { width: 100%; image-rendering: pixelated; }
 .agents { padding: 22px 24px; border-radius: var(--r); background: var(--card); color: var(--fg); font-size: 14px; }
 .agents h3, .agents h4 { font: 700 16px var(--head); margin: 14px 0 6px; } .agents h3:first-child { margin-top: 0; }
@@ -238,8 +244,8 @@ button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-colo
 .agents th, .agents td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .agents th { font-weight: 700; }
 .agents ul { margin: 6px 0; padding-left: 20px; color: var(--fg2); }
-.agents summary, .more summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
-.more { margin-top: 28px; } .more .seg { margin: 8px 0 0; }
+.agents summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.all-size { margin-top: 40px; }
 .plugin-dev { max-width: 240px; justify-self: center; width: 100%; }
   font: 13px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
 .verdict { margin-top: 14px; min-height: 1.7em; color: var(--err); }
@@ -338,7 +344,7 @@ button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-colo
 .app-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; margin-top: 32px; }
 .app-card { border-top: 1px solid var(--line); padding-top: 14px; }
 .app-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.app-pair img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 12px 28px #0000001a; }
+.app-pair img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px #00000026, 0 2px 4px #0000001a, 0 12px 28px #00000029; }
 .app-card figcaption { font: 700 16px var(--head); margin-top: 12px; }
 .foot { border-top: 1px solid var(--line); padding: 36px var(--gut) 48px; text-align: center; color: var(--fg2); font-size: 13px; display: grid; gap: 6px; }
 
@@ -383,11 +389,9 @@ button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-colo
   .desk-only { display: none; }
   select { font-size: 16px; }
   .two, .shell, .edge, .ride, .mood, .model, .models, .barends, .app-grid { grid-template-columns: 1fr; gap: 28px; }
-  .views { grid-template-columns: repeat(3, 1fr); }
-  .views .wide { grid-column: 1 / -1; }
   /* the device sits right under the header while the buttons scroll beneath it */
   .edge { gap: 12px; }
-  .edge-sticky { top: 52px; z-index: 5; min-height: 0; padding: 8px 0 10px; background: var(--bg); margin: 0 -16px; }
+  .edge-sticky { top: 52px; z-index: 5; padding: 8px 0 10px; background: var(--bg); margin: 0 -16px; }
   .edge-front { width: calc(38svh * var(--front-ratio, .49)); }
   .play { padding: 0 86px 64px; margin-top: 24px; }
   .play-device, .play[data-size="240x320"] .play-device { width: 100%; }
@@ -398,7 +402,7 @@ button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-colo
   .devices { grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
   .cell { min-height: 0; padding: 8px 10px 10px; }
   .cell .v { font-size: 30px; }
-  .cell .mini { width: 112px; }
+  .cell .mini { width: 160px; }
   .cell .adv { font-size: 17px; }
   .b-lab { display: none; }
   .b-t.k { font-size: 24px; }
@@ -408,5 +412,4 @@ button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-colo
   .shots img, .shots figure.app img { width: calc((100vw - 32px - 14px) / 2); max-width: 220px; }
   .shots.grid { grid-template-columns: repeat(2, 1fr); }
   .shots.grid img { width: 100%; }
-  .sizes { gap: 20px; }
 }

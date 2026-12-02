@@ -1,5 +1,6 @@
 <!doctype html>
-<!-- Every picture of the device on the site, rendered from the enclosure GLBs by scripts/render.mjs (headless Chrome).
+<!-- The old enclosure's pictures on the site (hero poster, the fronts under the light edge and the play keys) and the
+     bar ends, rendered from the enclosure GLBs by scripts/render.mjs (headless Chrome).
      Served from the repository root. Sets window.renders = { name: webp data URL } and window.renderInfo (where the
      screen and the three light zones are in each front view, as fractions of the image). All at 2x. -->
 <meta charset="utf-8">
@@ -15,7 +16,6 @@
 import * as THREE from 'three';
 import { Device3D, HERO_POSE } from '../site/js/device3d.js';
 import { startFirmware } from '../site/js/fw.js';
-import { DESIGNS, drawDesign } from '../site/js/mood.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const renders = {}, info = {};
@@ -58,17 +58,6 @@ function ortho(v, name, pose, { pad = 40 } = {}) {
   grab(v, cam, name);
   return { cam, w, h };
 }
-function persp(v, name, pose, w, h, fill = 0.86, top = 1) {
-  v.setPose(pose);
-  size(v, w, h);
-  const b = box(v), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
-  if (top < 1) { c.y = b.max.y - s.y * top / 2; s.y *= top; }   // frame only the top part (the light block, the mood piece)
-  const cam = new THREE.PerspectiveCamera(30, w / h, 0.01, 50);
-  const t = Math.tan(THREE.MathUtils.degToRad(15));
-  const d = Math.max(s.y / 2 / t, s.x / 2 / t / (w / h)) / fill + s.z / 2;
-  cam.position.set(c.x, c.y, d); cam.lookAt(c);
-  grab(v, cam, name);
-}
 // where the screen and the light zones land in a front view, as fractions of the image
 function where(v, cam, w, h) {
   const px = p => { const q = p.clone().project(cam); return [(q.x + 1) / 2, (1 - q.y) / 2]; };
@@ -104,6 +93,7 @@ function where(v, cam, w, h) {
 // the rider. The bar-end module's whole end face lights up except the button in its centre; its cap is no wider than
 // the bar end.
 const MM = 0.01, CAP_L = 7, BTN = 8;
+let glowScale = 5;   // the glow's size in bar-end radii
 const V = (x, y, z) => new THREE.Vector3(x * MM, y * MM, z * MM);
 function glowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -146,8 +136,9 @@ function plug(g, p, n, r, lit) {
   g.add(face);
   g.add(piece(p.clone().addScaledVector(n, CAP_L * MM), p.clone().addScaledVector(n, (CAP_L + 1.2) * MM), BTN / 2, BTN / 2, M.btn));
   if (lit) {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: (M.glow ||= glowTexture()), blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-    sp.scale.setScalar(cap * 5 * MM); sp.position.copy(p).addScaledVector(n, (CAP_L + 4) * MM); sp.userData.glow = true; g.add(sp);
+    // normal blending, so the glow is written into the picture's alpha and shows on the page's dark background too
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: (M.glow ||= glowTexture()), depthWrite: false, toneMapped: false }));
+    sp.scale.setScalar(cap * glowScale * MM); sp.position.copy(p).addScaledVector(n, (CAP_L + 4) * MM); sp.userData.glow = true; g.add(sp);
   }
   return face.position.clone();
 }
@@ -218,8 +209,10 @@ function barEnds(renderer) {
   shoot(flatBar({ l: false, r: true }), 'barend-flat', 1200, 720, [0.55, 0.45, 0.7], 0.92);
   shoot(dropBar({ l: false, r: true }), 'barend-drop', 1200, 720, [0.9, 0.35, 0.8], 0.92);
   // the accessories drawing: the flat bar from the rider's side above, ends dark, left lit, right lit, both lit
+  // the end faces point sideways, away from this camera: a larger glow, so a lit end reads at the drawing's size
+  glowScale = 7;
   for (const [n, l, r] of [['off', false, false], ['l', true, false], ['r', false, true], ['lr', true, true]])
-    info.bar = shoot(flatBar({ l, r }), `bar-${n}`, 1600, 320, [0, 0.8, 1], 0.96);   // where the two end faces are
+    info.bar = shoot(flatBar({ l, r }), `bar-${n}`, 1600, 320, [0, 0.8, 1], 0.9);   // where the two end faces are
 }
 
 try {
@@ -241,22 +234,6 @@ try {
   v.setNameplate('#D3CFC7');   // flat views: a plain piece, so the light block reads
   let f = ortho(v, 'front-35', { rotY: 0, rotX: 0, explode: 0 });
   info['front-35'] = where(v, f.cam, f.w, f.h);
-  lit();
-  ortho(v, 'front-lit-35', { rotY: 0, rotX: 0, explode: 0 });   // the shell section's front view, screen and light on
-  ortho(v, 'back-35', { rotY: Math.PI, rotX: 0, explode: 0 });
-  ortho(v, 'side-35', { rotY: -Math.PI / 2, rotX: 0, explode: 0 });
-  v.setNameplate('#D3CFC7');
-  persp(v, 'q45-35', { rotY: -Math.PI / 4, rotX: 0.08, explode: 0 }, 1200, 1500, 0.82);
-  persp(v, 'exploded-35', { rotY: -0.75, rotX: 0.12, explode: 1 }, 1600, 1300, 1.0);
-  // each mood piece design on the device, top half, lit brighter so the print reads
-  v.scene.environmentIntensity = 0.9;
-  v.renderer.toneMappingExposure = 1.3;
-  const fill = new THREE.DirectionalLight(0xffffff, 1.2); fill.position.set(-1, 2, 5); v.scene.add(fill);
-  for (const d of DESIGNS) {
-    v.setNameplateImage(drawDesign(document.createElement('canvas'), d));
-    persp(v, `mood-${d.id}`, { rotY: -0.42, rotX: 0.22, explode: 0 }, 1200, 1000, 0.92, 0.5);
-  }
-  v.scene.remove(fill); v.scene.environmentIntensity = 0.35; v.renderer.toneMappingExposure = 1;
   barEnds(v.renderer);
 
   // the 2.8 inch shell at the same scale, screen dark (the page places a 240x320 screenshot)
