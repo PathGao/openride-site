@@ -3,7 +3,7 @@
 #   OPENRIDE=../openride-wt/integrate scripts/gen.sh          (default OPENRIDE: ../openride)
 # Needs the openride toolchain (.toolchain/env.sh): KiCad 9 (kicad-cli + its Python), InteractiveHtmlBom, Emscripten,
 # clang + cmake + ninja (simulator), node, Chrome or Edge (render). Steps can be skipped: SKIP="wasm board" scripts/gen.sh
-# Sources other than the checkout: ENCLOSURE=<dir with 28/assembly.glb and 35/assembly.glb>, APP_SHOTS=<dir of App PNGs>.
+# Sources other than the checkout: APP_SHOTS=<dir of App PNGs>. The enclosure is the v4 draft in site/img/ (scripts/v4glb.py).
 set -euo pipefail
 SITE="$(cd "$(dirname "$0")/.." && pwd)"
 OPENRIDE="$(cd "${OPENRIDE:-$SITE/../openride}" && pwd)"
@@ -19,25 +19,6 @@ w() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
 
 echo "== light animations"
 cp "$OPENRIDE/docs/design/light-animations.json" "$OUT/light-animations.json"
-
-# The enclosure GLBs are build outputs, not in the openride repository: built here from the checkout's CadQuery
-# source when missing, or taken from ENCLOSURE=<dir with 28/assembly.glb and 35/assembly.glb> (e.g. the assets of a
-# hw-v* release of PathGao/openride, put in that layout).
-ENCLOSURE="${ENCLOSURE:-$OPENRIDE/hardware/enclosure/out}"
-glbs() { [ -s "$ENCLOSURE/28/assembly.glb" ] && [ -s "$ENCLOSURE/35/assembly.glb" ]; }
-if ! glbs && [ "$ENCLOSURE" = "$OPENRIDE/hardware/enclosure/out" ]; then
-  echo "== enclosures: no GLB in $ENCLOSURE, building them (bash hardware/enclosure/build.sh, a few minutes)"
-  bash "$OPENRIDE/hardware/enclosure/build.sh" > "$BUILD/enclosure.log" 2>&1 || { tail -30 "$BUILD/enclosure.log"; exit 1; }
-fi
-if ! glbs; then
-  echo "error: $ENCLOSURE/28/assembly.glb or $ENCLOSURE/35/assembly.glb is missing." >&2
-  echo "  Build them in the openride checkout with  bash hardware/enclosure/build.sh,  or download a hw-v* release's" >&2
-  echo "  enclosure GLBs (gh release download <tag> -R PathGao/openride) into <dir>/28/ and <dir>/35/ as assembly.glb" >&2
-  echo "  and run with ENCLOSURE=<dir>." >&2
-  exit 1
-fi
-echo "== enclosures (2.8 and 3.5 inch) from $ENCLOSURE"
-for s in 28 35; do cp "$ENCLOSURE/$s/assembly.glb" "$OUT/device-$s.glb"; done
 
 # The simulator built from this checkout writes the screenshots into build/, so the page never shows pictures older
 # than the firmware it runs. SKIP=shots copies the ones committed in openride instead.
@@ -106,7 +87,7 @@ echo "== manifest"
 node "$SITE/scripts/manifest.mjs" "$OPENRIDE" "$OUT"
 
 if ! skip render; then
-  echo "== device pictures (every view of the device on the page, from the enclosure GLBs, 2x)"
+  echo "== device pictures (hero poster, accessories drawing, bar ends; from site/img/shell-v4.glb, 2x)"
   node "$SITE/scripts/render.mjs" "$SITE"
 fi
 echo "done: $OUT"

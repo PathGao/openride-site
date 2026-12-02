@@ -1,5 +1,5 @@
-// site/gen/manifest.json: where the generated files came from, the screenshot list with titles, and a check that the
-// enclosure model still has the parts the page animates. node scripts/manifest.mjs OPENRIDE OUT
+// site/gen/manifest.json: where the generated files came from and the screenshot list with titles.
+// node scripts/manifest.mjs OPENRIDE OUT
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -33,17 +33,6 @@ for (const size of ['240x320', '320x480']) {
     const name = f.slice(0, -4);
     return { file: `gen/screens/${size}/${f}`, name, title: other[name] || svgTitle(name) || name };
   });
-}
-
-// The parts the page cannot do without; a renamed one fails here, not silently on the page. Other parts (lens, windows,
-// back cover, mount) are optional, so a reworked enclosure with fewer or new parts still builds.
-for (const s of ['28', '35']) {
-  const glb = readFileSync(join(out, `device-${s}.glb`));
-  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'));
-  const names = new Set(json.nodes.map(n => n.name));
-  const need = ['light_block', 'nameplate', 'screen'];
-  const missing = need.filter(n => !names.has(n));
-  if (missing.length) { console.error(`device-${s}.glb lacks`, missing.join(', ')); process.exit(1); }
 }
 
 // App screenshots (openride android/screenshots), in reading order

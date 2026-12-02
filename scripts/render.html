@@ -1,8 +1,8 @@
 <!doctype html>
-<!-- The old enclosure's pictures on the site (hero poster, the fronts under the light edge and the play keys) and the
-     bar ends, rendered from the enclosure GLBs by scripts/render.mjs (headless Chrome).
-     Served from the repository root. Sets window.renders = { name: webp data URL } and window.renderInfo (where the
-     screen and the three light zones are in each front view, as fractions of the image). All at 2x. -->
+<!-- The device pictures on the site rendered from the v4 draft's 3D model (site/img/shell-v4.glb): the hero poster and
+     the device in the accessories drawing (chin band dark, left, right, both red), and the bar ends. Run by
+     scripts/render.mjs (headless Chrome), served from the repository root. Sets window.renders = { name: webp data URL }
+     and window.renderInfo (where the screen is in the device pictures, as fractions of the image). All at 2x. -->
 <meta charset="utf-8">
 <style>html, body { margin: 0; background: transparent; } #s { width: 10px; height: 10px; }</style>
 <script type="importmap">
@@ -14,7 +14,8 @@
 <div id="s"></div>
 <script type="module">
 import * as THREE from 'three';
-import { Device3D, HERO_POSE } from '../site/js/device3d.js';
+import { Shell3D, HERO_POSE, FRONT_POSE, quality, setMood } from '../site/js/device3d.js';
+import { DESIGNS, drawDesign } from '../site/js/mood.js';
 import { startFirmware } from '../site/js/fw.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -35,55 +36,6 @@ async function firmware(w, h) {
   fw.light('power_zone', 'Z3');
   for (let i = 0; i < 12; i++) fw.tick(100);
   return fw;
-}
-
-function size(v, w, h) {
-  v.renderer.setPixelRatio(1);
-  v.renderer.setSize(w, h, false);
-}
-const grab = (v, cam, name) => { v.renderer.render(v.scene, cam); renders[name] = v.renderer.domElement.toDataURL('image/webp', 0.9); };
-function box(v) { v.pivot.updateMatrixWorld(true); return new THREE.Box3().setFromObject(v.root); }
-
-// Orthographic views share one scale (px per model unit) so the two shells come out at their true relative size.
-let PX = 0;
-function ortho(v, name, pose, { pad = 40 } = {}) {
-  v.setPose(pose);
-  const b = box(v), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
-  const w = Math.round(s.x * PX + 2 * pad), h = Math.round(s.y * PX + 2 * pad);
-  size(v, w, h);
-  const hw = w / 2 / PX, hh = h / 2 / PX;
-  const cam = new THREE.OrthographicCamera(c.x - hw, c.x + hw, c.y + hh, c.y - hh, 0.01, 50);
-  cam.position.set(0, 0, 10);
-  cam.updateProjectionMatrix();
-  grab(v, cam, name);
-  return { cam, w, h };
-}
-// where the screen and the light zones land in a front view, as fractions of the image
-function where(v, cam, w, h) {
-  const px = p => { const q = p.clone().project(cam); return [(q.x + 1) / 2, (1 - q.y) / 2]; };
-  const sp = v.screenPlane, g = sp.geometry.parameters;
-  const cs = [[-1, 1], [1, -1]].map(([x, y]) => px(sp.localToWorld(new THREE.Vector3(x * g.width / 2, y * g.height / 2, 0))));
-  const zones = v.zoneLights.map(l => px(l.getWorldPosition(new THREE.Vector3())));
-  // the 12 logical LED positions, evenly spaced along the block's arc (the arc the 3D shader uses, device3d.js)
-  const p = v.edge.geometry.attributes.position, eb0 = new THREE.Box3().setFromBufferAttribute(p), c0 = new THREE.Vector2((eb0.min.x + eb0.max.x) / 2, eb0.min.y);
-  const bins = Array.from({ length: 65 }, () => [0, 0, 0]);
-  for (let i = 0; i < p.count; i++) {
-    const a = Math.atan2(p.getY(i) - c0.y, p.getX(i) - c0.x), k = Math.round(Math.min(Math.max((Math.PI - a) / Math.PI, 0), 1) * 64);
-    bins[k][0] += p.getX(i); bins[k][1] += p.getY(i); bins[k][2]++;
-  }
-  const pts = bins.filter(b => b[2]).map(b => [b[0] / b[2], b[1] / b[2]]), len = [0];
-  for (let k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
-  const leds = Array.from({ length: 12 }, (_, i) => {
-    const target = (i + 0.5) / 12 * len.at(-1); let k = len.findIndex(l => l >= target); k = Math.max(1, k);
-    const f = (target - len[k - 1]) / (len[k] - len[k - 1] || 1);
-    return px(v.edge.localToWorld(new THREE.Vector3(pts[k - 1][0] + f * (pts[k][0] - pts[k - 1][0]), pts[k - 1][1] + f * (pts[k][1] - pts[k - 1][1]), eb0.max.z)));
-  });
-  v.edge.geometry.computeBoundingBox();
-  const eb = v.edge.geometry.boundingBox, e0 = px(v.edge.localToWorld(eb.min.clone())), e1 = px(v.edge.localToWorld(eb.max.clone()));
-  const r = a => +a.toFixed(4);
-  return { w, h, screen: { x: r(cs[0][0]), y: r(cs[0][1]), w: r(cs[1][0] - cs[0][0]), h: r(cs[1][1] - cs[0][1]) },
-    keys: Object.fromEntries(Object.entries(v.parts).filter(([n]) => /^(plunger|key)_K\d$/.test(n)).map(([n, m]) => { const q = px(new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3())); return [n.slice(-2), [r(q[0]), r(q[1])]]; })),
-    zones: zones.map(([x, y]) => [r(x), r(y)]), leds: leds.map(([x, y]) => [r(x), r(y)]), block: { x: r(e0[0]), y: r(Math.min(e0[1], e1[1])), w: r(e1[0] - e0[0]), h: r(Math.abs(e1[1] - e0[1])) } };
 }
 
 // ---------- handlebars with the bar-end module (openride ROADMAP, bar-end module) ----------
@@ -216,38 +168,36 @@ function barEnds(renderer) {
 }
 
 try {
+  quality.cap = 1;
+  setMood(drawDesign(document.createElement('canvas'), DESIGNS[0]));   // retro, as the page starts
   const host = document.getElementById('s');
   const fw35 = await firmware(320, 480);
-  const v = new Device3D(host, { preserve: true });
-  await v.load('../site/gen/device-35.glb');
-  v.setNameplate('#D3CFC7');   // a plain mood piece, so the grey light block reads; the mood section shows the designs
-  const lit = () => { v.setScreen(fw35.frame()); v.setEdge(fw35.edgePx()); };
+  const at = (w, h) => { const d = host.appendChild(document.createElement('div')); d.style.cssText = `position:absolute;width:${w}px;height:${h}px`; return d; };
+  const grab = (v, name) => { v.dirty = true; v.render(); renders[name] = v.canvas.toDataURL('image/webp', 0.9); };
+  // hero: the live 3D view's first frame (same framing as main.js: the stage is 4:5), 2x
+  const hv = new Shell3D(at(1600, 2000), { pose: HERO_POSE });
+  await hv.load('../site/img/shell-v4.glb');
+  hv.setScreen(fw35.frame()); hv.setEdge(fw35.edgePx());
+  grab(hv, 'hero');
 
-  // hero: the live 3D view's first frame (same camera as main.js), 2x
-  lit(); v.setPose(HERO_POSE); size(v, 1600, 2000); v.camera.aspect = 0.8; v.camera.fov = 30; v.camera.updateProjectionMatrix();
-  grab(v, v.camera, 'hero');
-
-  // fronts: screen and light block dark, the page lays the firmware's screen and light over them
-  const b35 = (v.setPose({ rotY: 0, rotX: 0, explode: 0 }), box(v).getSize(new THREE.Vector3()));
-  PX = 1100 / b35.y;   // the 3.5 inch front is 1100 px tall plus padding
-  v.setScreen(dark(320, 480)); v.setEdge(OFF);
-  v.setNameplate('#D3CFC7');   // flat views: a plain piece, so the light block reads
-  let f = ortho(v, 'front-35', { rotY: 0, rotX: 0, explode: 0 });
-  info['front-35'] = where(v, f.cam, f.w, f.h);
-  barEnds(v.renderer);
-
-  // the 2.8 inch shell at the same scale, screen dark (the page places a 240x320 screenshot)
-  const v28 = new Device3D(host, { preserve: true });
-  await v28.load('../site/gen/device-28.glb');
-  v28.setNameplate('#D3CFC7');
-  v28.setScreen(dark(240, 320)); v28.setEdge(OFF);
-  f = ortho(v28, 'front-28', { rotY: 0, rotX: 0, explode: 0 });
-  info['front-28'] = where(v28, f.cam, f.w, f.h);
+  // the accessories drawing's device: front view, screen dark (the page lays a screenshot on it), band in four states
+  const fv = new Shell3D(at(436, 800), { frame: 'front', pose: FRONT_POSE, pad: 0.02 });
+  await fv.load('../site/img/shell-v4.glb');
+  fv.setScreen(dark(320, 480));
+  const zone = (c, ...z) => Array.from({ length: 12 }, (_, i) => (z.includes(Math.floor(i / 4)) ? [...c, 1] : [0, 0, 0, 0]));
+  for (const [name, px] of [['dev-off', zone([0, 0, 0])], ['dev-l', zone([255, 138, 0], 0)], ['dev-r', zone([255, 138, 0], 2)], ['dev-red', zone([255, 42, 26], 0, 2)]]) {
+    fv.setEdge(px); grab(fv, name);
+  }
+  const r = a => +a.toFixed(4), sr = fv.rect('screen');
+  // mm: the picture's height in mm, padding included (the drawing puts the bar at the device's scale)
+  info.front = { w: 436, h: 800, mm: +(126 / fv.rect('front_shell')[3]).toFixed(2),
+    screen: { x: r(sr[0]), y: r(sr[1]), w: r(sr[2]), h: r(sr[3]) } };
+  barEnds(new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }));
 
   window.renders = renders;
   window.renderInfo = info;
   window.renderReady = 'ok';
 } catch (e) {
-  window.renderReady = 'error: ' + e.message;
+  window.renderReady = 'error: ' + e.message + ' ' + e.stack;
 }
 </script>

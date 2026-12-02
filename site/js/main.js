@@ -29,12 +29,10 @@ const [manifest, lightDoc, R, F4] = await Promise.all(['gen/manifest.json', 'gen
 // every file the manifest names, versioned (ver.js)
 for (const list of [...Object.values(manifest.screens), manifest.app || [], manifest.boards || []]) for (const a of list) a.file = u(a.file);
 const src = manifest.openride;
-$('#foot-src').textContent = `页面内容由脚本从 openride 仓库 ${src.branch} 分支 ${src.commit.slice(0, 7)}（${src.date.slice(0, 10)}）的构建产物生成，码表图由外壳模型渲染。`;
-// FRONT: the old enclosure's renders, kept where the light edge or the firmware's five keys are shown on the device.
-// V4: the v4 draft drawing, for every still screenshot.
-const FRONT = { '35': [u('gen/render/front-35.webp'), R['front-35']], '28': [u('gen/render/front-28.webp'), R['front-28']] };
+$('#foot-src').textContent = `页面内容由脚本从 openride 仓库 ${src.branch} 分支 ${src.commit.slice(0, 7)}（${src.date.slice(0, 10)}）的构建产物生成，码表的 3D 和平面图按外壳 v4 草案的尺寸生成。`;
+// V4: the v4 draft drawing, for every still screenshot (and the front views without WebGL). V4GLB: the same draft in 3D.
 const V4 = [u('img/front-v4.svg'), F4];
-document.documentElement.style.setProperty('--front-ratio', R['front-35'].w / R['front-35'].h);
+const V4GLB = u('img/shell-v4.glb');
 
 // ---------- section index and header theme, from the scroll position ----------
 // The current section is the last one whose top has passed 40 % of the window height. Worked out on scroll (one
@@ -102,12 +100,18 @@ const fwReady = bootHero().then(() => {
 });
 fwReady.catch(e => { $('#hero-status').textContent = '固件加载失败：' + e.message; console.error(e); });
 const three = painted.then(() => import('./device3d.js'));
-three.then(async ({ Device3D, HERO_POSE }) => {
-  heroView.view = new Device3D($('#hero-stage'), { widen: 2.4 });
-  heroView.view.setPose(HERO_POSE);
+// the 3D module when the browser has WebGL, null otherwise (the front views then fall back on the v4 drawing)
+const gl = three.then(m => (m.webgl() ? m : null), e => { console.error('3D:', e); return null; });
+let M3 = null;
+gl.then(m => { M3 = m; });
+// the mood piece on every 3D view shows the design picked in the mood section (retro to start)
+const moodCanvas = drawDesign(document.createElement('canvas'), DESIGNS[0]);
+gl.then(m => m?.setMood(moodCanvas));
+gl.then(async m => {
+  if (!m) return;
+  heroView.view = new m.Shell3D($('#hero-stage'), { widen: 2.4, pose: m.HERO_POSE });
   watch($('#hero-stage'), heroView);
-  await Promise.all([fwReady, heroView.view.load(u('gen/device-35.glb'))]);
-  heroView.view.setNameplate('#D3CFC7');
+  await Promise.all([fwReady, heroView.view.load(V4GLB)]);
   heroView.view.setScreen(hero.frame());
   heroView.view.render();
   const c = $('#hero-stage canvas'), poster = $('#hero-stage .poster');
@@ -121,13 +125,33 @@ three.then(async ({ Device3D, HERO_POSE }) => {
   new DeviceFront(fig, V4[1], { src: V4[0], screen: manifest.screens['320x480'].find(x => x.name === '02-data-4')?.file, alt: '外壳草案正面：额头复古心情件，下巴烟灰光带，左右各两个侧键' });
   fig.append(fig.querySelector('figcaption')); }
 
+// ---------- front views: the 3D device seen from the front, or the v4 drawing without WebGL ----------
+// Resolves to a view with setScreen(img), setEdge(px), render(), where(part) and rect(part) (fractions of its box).
+async function frontView(host, { alt, frame = 'front' } = {}) {
+  const m = await gl;
+  const box = document.createElement('div');
+  box.className = 'v3-box ' + frame;
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', alt);
+  host.append(box);
+  if (!m) {
+    if (frame === 'chin') { host.hidden = true; return null; }
+    const d = new DeviceFront(box, V4[1], { src: V4[0], alt });
+    box.classList.add('flat');
+    return { el: box, setScreen: img => d.setScreen(img), setEdge() {}, render() {}, where: k => V4[1].keys[k.replace('key_', '')], rect: () => null };
+  }
+  const v = new m.Shell3D(box, { frame, pose: m.FRONT_POSE, pad: frame === 'chin' ? 0.04 : 0.02 });
+  await v.load(V4GLB);
+  return v;
+}
+
 // ---------- light edge ----------
 const STEPS = [
   { id: 'power_zone', preset: 'Z4', t: '中区 · 数据色', d: '平时中区显示心率区间、功率区间或骑行模型的目标功率，颜色和屏幕上的七级区间一致。', zones: true },
-  { id: 'turn_left', preset: '150 m', t: '左转 · 左肩闪', d: '离路口越近闪得越快。不用低头看屏幕，余光就知道往哪拐。' },
-  { id: 'turn_right', preset: '150 m', t: '右转 · 右肩闪', d: '每次只亮一侧肩膀，和两肩一起亮的提醒分得开。' },
-  { id: 'shift_up', t: '换挡 · 两肩向上流', d: '骑行模型建议换重档时，两肩对称地从下往上流三次；换轻档往下流。' },
-  { id: 'radar_fast', t: '来车快速接近 · 两肩红闪', d: '雷达报有车快速接近，两肩一起红色快闪，盖过转向。每秒两次，不超过闪光安全上限。' },
+  { id: 'turn_left', preset: '150 m', t: '左转 · 左段闪', d: '离路口越近闪得越快。不用低头看屏幕，余光就知道往哪拐。' },
+  { id: 'turn_right', preset: '150 m', t: '右转 · 右段闪', d: '每次只亮一侧，和左右两段一起亮的提醒分得开。' },
+  { id: 'shift_up', t: '换挡 · 两段向里流', d: '骑行模型建议换重档时，左右两段对称地从外往里流三次；换轻档从里往外流。' },
+  { id: 'radar_fast', t: '来车快速接近 · 两段红闪', d: '雷达报有车快速接近，左右两段一起红色快闪，盖过转向。每秒两次，不超过闪光安全上限。' },
 ];
 const ZONES = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5', 'Z6', 'Z7'];
 const stepsEl = $('#edge-steps');
@@ -155,8 +179,20 @@ function seeDevice() {
 const edgeOn = { visible: false };
 watch($('#edge-front'), edgeOn);
 { const stop = inView($('#edge-front'), () => { fwReady.then(() => playStep(0, undefined, false)); stop(); }, { amount: 0.4 }); }
-const edgeFront = new DeviceFront($('#edge-front'), FRONT['35'][1],
-  { src: FRONT['35'][0], onZone: z => hero?.light({ L: 'turn_left', C: 'lap', R: 'turn_right' }[z], '') });
+let edgeFront = null;
+frontView($('#edge-front'), { alt: '码表正面，下巴光带按固件的光边引擎发光' }).then(v => {
+  edgeFront = v;
+  // the band's three zones can be clicked: left turn, lap, right turn
+  const r = v.rect('band');
+  if (!r) return;
+  ['左段', '中段', '右段'].forEach((n, k) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'zone-hit'; b.setAttribute('aria-label', `光带${n}`);
+    b.style.cssText = `left:${(r[0] + r[2] * k / 3) * 100}%;top:${r[1] * 100}%;width:${r[2] / 3 * 100}%;height:${r[3] * 100}%`;
+    b.addEventListener('click', () => hero?.light(['turn_left', 'lap', 'turn_right'][k], ''));
+    v.el.append(b);
+  });
+});
 {
   const list = $('#edge-list'), cats = {};
   for (const a of lightDoc.animations) (cats[a.cat] ||= []).push(a);
@@ -180,7 +216,8 @@ const edgeFront = new DeviceFront($('#edge-front'), FRONT['35'][1],
 
 // ---------- ride model: its light edge thumbnail runs on a firmware of its own, so only the shift advice shows ----------
 let rideFw = null;
-const ride = setupRide({ inView, getHero: () => hero, getLight: () => rideFw, front: FRONT['35'] });
+const ride = setupRide({ inView, getHero: () => hero, getLight: () => rideFw });
+frontView($('#ride-edge'), { alt: '码表下巴光带', frame: 'chin' }).then(v => { ride.front = v; });
 fwReady.then(() => startFirmware({ w: 240, h: 320, replay: false })).then(f => { rideFw = f; }).catch(e => console.error(e));
 
 // ---------- mood piece designs: printed on the v4 draft's mood piece and shown flat ----------
@@ -193,6 +230,8 @@ function showDesign(d, b) {
   $('#mood-desc').textContent = d.desc;
   drawDesign(flat, d);
   moodFront.setMood(flat.toDataURL());
+  drawDesign(moodCanvas, d);
+  gl.then(m => m?.setMood(moodCanvas));
   $('#mood-view').setAttribute('aria-label', `心情件「${d.name}」装在外壳草案上`);
   flat.setAttribute('aria-label', `心情件「${d.name}」平面图`);
   if (!RM) animate([$('#mood-view .df-mood'), flat], { opacity: [0.3, 1] }, { duration: 0.35 });
@@ -204,7 +243,11 @@ DESIGNS.forEach((d, i) => {
   $('#mood-designs').append(b);
   if (i === 0) showDesign(d, b);
 });
-document.fonts?.ready.then(() => { drawDesign(flat, DESIGNS.find(d => d.name === $('#mood-name').textContent)); moodFront.setMood(flat.toDataURL()); });
+document.fonts?.ready.then(() => {
+  const d = DESIGNS.find(x => x.name === $('#mood-name').textContent);
+  drawDesign(flat, d); moodFront.setMood(flat.toDataURL());
+  drawDesign(moodCanvas, d); gl.then(m => m?.setMood(moodCanvas));
+});
 
 // ---------- screenshots in the device ----------
 // The page picks shots by name and puts them on the render's screen, so a new firmware or enclosure only needs
@@ -241,7 +284,8 @@ function showAgentsMd(md) {
 // plugins: the hero's firmware receives the plugin's alert and light animation; this device shows its screen and light
 const pluginOn = { visible: false };
 watch($('#plugin-dev'), pluginOn);
-const pluginFront = new DeviceFront($('#plugin-dev'), FRONT['35'][1], { src: FRONT['35'][0], alt: '收到插件提醒的码表' });
+let pluginFront = null;
+frontView($('#plugin-dev'), { alt: '收到插件提醒的码表' }).then(v => { pluginFront = v; });
 const shot = (s, size) => { const [w, h] = size.split('x');
   return `<figure><img src="${s.file}" alt="${s.title}" loading="lazy" width="${w}" height="${h}"><figcaption>${s.title}</figcaption></figure>`; };
 function showAll(size) {
@@ -283,53 +327,47 @@ for (const b of $$('[data-plugin]')) b.addEventListener('click', () => {
 
 // ---------- next stage ----------
 drawBarEnds($('#barends'));
-const nextDemo = setupNext($('#next-demo'), $$('[data-next]'), FRONT['35'], R.bar,
+const nextDemo = setupNext($('#next-demo'), $$('[data-next]'), R.front, R.bar,
   manifest.screens[MAIN].find(s => s.name === '05-map-gaode')?.file);
 { const stop = inView($('#next-demo'), () => { nextDemo('left'); stop(); }, { amount: 0.6 }); }
 
-// ---------- play: the device front with the simulator on its screen and a button beside each key ----------
-const KEY_HINT = { K1: '返回', K2: '上翻', K3: '下翻', K4: '开始·确认', K5: '自定义' };
+// ---------- play: the device front with the simulator on its screen and a button beside each side key ----------
+// v4 has four side keys and the firmware still has five (openride docs/design/ui.md §4). The side keys carry the four
+// most used: K1 (left, upper) back, K2 (left, lower) start / pause / confirm, K3 (right, upper) page up, K4 (right,
+// lower) page down. Start and the hold-for-two-seconds destructive confirm (firmware ▲) are on opposite sides.
+// The firmware's K5 (custom) has no key of its own; the keyboard's ← still sends it.
+const SIDE = [['K1', 0, '返回'], ['K2', 3, '开始·确认'], ['K3', 1, '上翻'], ['K4', 2, '下翻']];
 let sim = null, simBusy = false, simDev = null;
 const simOn = { visible: false };
-function simDevice(size) {
-  const [w, h] = size.split('x').map(Number), s = w === 240 ? '28' : '35', info = FRONT[s][1];
-  const host = $('#play-dev');
-  host.replaceChildren();
-  host.dataset.size = size;
-  const wrap = document.createElement('div');
-  wrap.className = 'play-device';
-  host.append(wrap);
-  simDev = new DeviceFront(wrap, info, { src: FRONT[s][0], w, h, alt: '码表模拟器' });
-  for (const k of KEYS) {
-    const at = info.keys?.[k.sub];
-    if (!at) continue;
-    const b = keyButton(k, () => sim);
+frontView($('#play-dev'), { alt: '码表模拟器' }).then(v => {
+  simDev = v;
+  for (const [name, k, hint] of SIDE) {
+    const at = v.where(`key_${name}`);
+    const b = keyButton(KEYS.find(x => x.k === k), () => sim);
     b.className = 'pkey';
-    b.innerHTML = `<b>${KEY_HINT[k.sub]}</b><small>${k.sub}</small>`;
-    b.setAttribute('aria-label', `${KEY_HINT[k.sub]}（${k.sub}）`);
-    const side = at[1] > 0.8 ? 'bottom' : at[0] < 0.5 ? 'left' : 'right';
-    b.dataset.side = side;
-    // a left key's button sits outside the left edge (its right side at the device's left), and the other way round
-    b.style.cssText = side === 'bottom' ? `left:${at[0] * 100}%;top:100%` : `top:${at[1] * 100}%;${side === 'left' ? 'right' : 'left'}:100%`;
-    wrap.querySelector('.df').append(b);
+    b.innerHTML = `<b>${hint}</b><small>${name}</small>`;
+    b.setAttribute('aria-label', `${hint}（侧键 ${name}）`);
+    const left = at[0] < 0.5;
+    b.dataset.side = left ? 'left' : 'right';
+    // a left key's button sits outside the device, its right side at the key, and the other way round
+    b.style.cssText = `top:${at[1] * 100}%;${left ? `right:${(1 - at[0]) * 100}%` : `left:${at[0] * 100}%`}`;
+    v.el.append(b);
   }
-}
-simDevice(MAIN);
+});
 async function bootSim() {
   if (simBusy) return;
   simBusy = true;
-  const size = $('#sim-size').value, [w, h] = size.split('x').map(Number);
   sim = null;
-  const s = await startFirmware({ w, h, replay: $('#sim-src').value === '1' });
+  const replay = $('#sim-src').value === '1';
+  const s = await startFirmware({ w: 320, h: 480, replay });
   s.scheme(+$('#sim-scheme').value);
   if (s.replay) await skipTo(s, 20);   // past the start of the replay
-  simDevice(size);
   sim = s;
   simBusy = false;
   // a change made while this one was booting was dropped by the guard above: boot again for it
-  if ($('#sim-size').value !== size || ($('#sim-src').value === '1') !== s.replay) bootSim();
+  if (($('#sim-src').value === '1') !== s.replay) bootSim();
 }
-['#sim-size', '#sim-src'].forEach(s => $(s).addEventListener('change', bootSim));
+$('#sim-src').addEventListener('change', bootSim);
 $('#sim-scheme').addEventListener('change', e => sim?.scheme(+e.target.value));
 inView($('#play-dev'), () => { simOn.visible = true; if (!sim && !simBusy) bootSim().catch(e => console.error(e)); return () => { simOn.visible = false; }; }, { amount: 0 });
 // Only while the simulator is on screen: elsewhere the arrows and space scroll the page.
@@ -337,8 +375,7 @@ bindKeyboard(() => sim, () => simOn.visible);
 
 // ---------- 3D models: the two shells and every board with a 3D view ----------
 const MODELS = [
-  { id: 'shell-35', name: '外壳 3.5 寸', glb: u('gen/device-35.glb'), shell: true, note: '旧版 3.5 寸外壳：光边块在屏幕上方，心情件嵌在光边块中间。拆开看内外两层外壳和里面的主板、电池。' },
-  { id: 'shell-28', name: '外壳 2.8 寸', glb: u('gen/device-28.glb'), shell: true, note: '旧版 2.8 寸外壳，光边块和 3.5 寸一样，机身短一截。' },
+  { id: 'shell', name: '外壳 v4 草案', glb: V4GLB, shell: true, note: '外壳 v4 草案的外观模型，尺寸取自草案图纸（126.0 × 65.8 × 19.8 mm），不是生产图纸。拆开看后盖、电池、主板和它下沿的 12 个灯位、下巴光带、屏和额头的心情件。' },
   ...(manifest.boards || []).map(b => ({ id: b.file, name: b.title, glb: b.file,
     note: b.file.includes('mainboard') ? '主板：思澈 SF32LB57 模组版，元件已摆好，还没有布线，所以看不到走线。两种外壳共用这一块。' : `${b.title}，由 kicad-cli 从 openride 的 hardware 目录导出。` })),
 ];
@@ -351,13 +388,14 @@ async function pickModel(m, b) {
   $('#model-note').textContent = m.note;
   $('#model-views').hidden = $('#model-explode').hidden = !m.shell;
   $('#model-ibom').hidden = !m.glb.includes('mainboard');
-  const { Device3D, GlbView } = await three;
+  const m3 = await gl;
+  if (!m3) { $('#model-note').textContent = '这个浏览器不支持 WebGL，看不了 3D 模型。'; $('#model-views').hidden = $('#model-explode').hidden = true; return; }
+  const { Shell3D, GlbView } = m3;
   const stage = $('#model-stage');
   if (!RM) animate(stage, { opacity: 0.35, scale: 0.97 }, { duration: 0.15 });   // dip while the next model loads
   if (m.shell) {
-    mv.shell ||= new Device3D(Object.assign($('#model-stage').appendChild(document.createElement('div')), { className: 'mview' }), { interactive: true });
+    mv.shell ||= new Shell3D(Object.assign($('#model-stage').appendChild(document.createElement('div')), { className: 'mview' }), { interactive: true, pad: 0.12, pose: { rotY: VIEWS[0][1], rotX: VIEWS[0][2], explode: 0 } });
     await mv.shell.load(m.glb);
-    mv.shell.setNameplate('#D3CFC7');
   } else {
     mv.board ||= new GlbView(Object.assign($('#model-stage').appendChild(document.createElement('div')), { className: 'mview' }));
     await mv.board.load(m.glb);
@@ -381,15 +419,14 @@ VIEWS.forEach(([name, rotY, rotX, explode], i) => {
     press($('#model-views'), b);
     $('#model-explode input').value = explode;
     mv.shell?.setPose({ rotY, rotX, explode });
-    mv.shell?.controls.reset();
     fitExplode(explode);
   });
   $('#model-views').append(b);
 });
 // the camera backs off as the parts spread, so the exploded view stays inside the stage
-function fitExplode(f) { if (mv.shell) { mv.shell.camera.position.setLength(3.4 + 2.2 * f); mv.shell.controls.update(); mv.shell.dirty = true; } }
+function fitExplode(f) { mv.shell?.reset(mv.shell.home * (1 + 0.9 * f)); }
 $('#model-explode input').addEventListener('input', e => { mv.shell?.setPose({ explode: +e.target.value }); fitExplode(+e.target.value); });
-{ const stop = inView($('#models'), () => { pickModel(MODELS[0], $('#model-pick button')).then(() => mv.shell.setPose({ rotY: VIEWS[0][1], rotX: VIEWS[0][2], explode: 0 })); stop(); }, { amount: 0 }); }
+{ const stop = inView($('#models'), () => { pickModel(MODELS[0], $('#model-pick button')); stop(); }, { amount: 0 }); }
 
 // ---------- entrances: each block comes in once, lightly ----------
 if (!RM) {
@@ -420,16 +457,18 @@ function frame(now) {
   if (hero && !heroBusy) {
     if (hero.tick(dt)) bootHero().catch(e => console.error(e));   // replay ended: start over
     const px = hero.edgePx();
-    const img = heroView.visible || edgeOn.visible || pluginOn.visible || (mv.visible && mv.cur?.id === 'shell-35') ? hero.frame() : null;
+    const img = heroView.visible || edgeOn.visible || pluginOn.visible || (mv.visible && mv.cur?.shell) ? hero.frame() : null;
     if (heroView.visible && heroView.view) { heroView.view.setScreen(img); heroView.view.setEdge(px); heroView.view.render(); }
-    if (edgeOn.visible) { edgeFront.set(px); edgeFront.setScreen(img); }
-    if (pluginOn.visible) { pluginFront.set(px); pluginFront.setScreen(img); }
-    if (mv.visible && mv.cur?.shell && mv.shell) { if (img) mv.shell.setScreen(img); mv.shell.setEdge(px); }
+    for (const [on, v] of [[edgeOn, edgeFront], [pluginOn, pluginFront]]) if (on.visible && v) { v.setScreen(img); v.setEdge(px); v.render(); }
+    if (mv.visible && mv.cur?.shell && mv.shell) { mv.shell.setScreen(img); mv.shell.setEdge(px); }
     if (now - lastLive > 250) { lastLive = now; updateLive(); }
   }
-  if (rideFw && ride.visible) { rideFw.tick(dt); ride.front.set(rideFw.edgePx()); }
-  if (sim && simOn.visible) { sim.tick(dt); simDev.setScreen(sim.frame()); simDev.set(sim.edgePx()); }
+  if (rideFw && ride.visible) { rideFw.tick(dt); if (ride.front) { ride.front.setEdge(rideFw.edgePx()); ride.front.render(); } }
+  if (sim && simOn.visible && simDev) { sim.tick(dt); simDev.setScreen(sim.frame()); simDev.setEdge(sim.edgePx()); }
+  if (simOn.visible) simDev?.render();
   if (mv.visible) (mv.cur?.shell ? mv.shell : mv.board)?.render();
+  if (M3 && any3d()) M3.watch(dt);
   requestAnimationFrame(frame);
 }
+const any3d = () => heroView.visible || edgeOn.visible || pluginOn.visible || ride.visible || simOn.visible || mv.visible;
 requestAnimationFrame(frame);

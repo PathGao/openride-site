@@ -1,7 +1,6 @@
 // The ride model section: a 6 km climb with a position slider, and sliders to try the model directly. Both run the
 // firmware's core/model.c on the hero's module. The climb is ridden once up front from a fresh model state, so any
 // position shows the same numbers whichever way you got there.
-import { DeviceFront } from './front.js';
 
 const $ = s => document.querySelector(s);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -56,10 +55,10 @@ const CELLS = `
   <div class="cell wide" id="c-wbal"><div><div class="k"><span>W′bal 无氧储备</span></div><div class="v"><span>--</span><small>kJ</small></div><div class="bar-w"><div></div></div></div></div>
   <div class="cell wide" id="c-shift"><div><div class="k"><span>换挡建议</span></div><p class="adv">--</p></div><div class="mini" id="ride-edge"></div></div>`;
 
-export function setupRide({ inView, getHero, getLight, front }) {
+export function setupRide({ inView, getHero, getLight }) {
   $('#profile').innerHTML = profileSvg();
   $('#ride-cells').innerHTML = CELLS;
-  const out = { visible: false, front: new DeviceFront($('#ride-edge'), front[1], { src: front[0], crop: true, alt: '码表光边' }), ready };
+  const out = { visible: false, front: null, ready };   // front: the chin band view, set by main.js once 3D is in
   inView($('#model'), () => { out.visible = true; return () => { out.visible = false; }; }, { amount: 0 });
 
   let table = null, pos = 0, lastDir = 0, shiftTimer = 0;

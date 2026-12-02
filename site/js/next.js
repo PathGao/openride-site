@@ -1,38 +1,33 @@
 // Next Stage: how the bike computer, the two bar-end modules, a tail light and a helmet light would work together.
-// An illustration of something not built yet. The device is the enclosure render; the bar with its two bar ends is a
-// 3D render too (scripts/render.html: a 300 mm length of 22.2 mm bar, end faces dark, left, right or both lit), drawn at
-// the device's scale.
+// An illustration of something not built yet. The device is the v4 draft rendered from its 3D model with the chin band
+// dark, left zone, right zone or both shoulders red (scripts/render.html: gen/render/dev-*.webp); the bar with its two
+// bar ends is a 3D render too (a 300 mm length of 22.2 mm bar, end faces dark, left, right or both lit), drawn at the
+// device's scale.
 import { u } from './ver.js';
 
 const CAPTION = {
-  left: '左转：码表左肩、左把堵端面、尾灯和头盔灯左侧同步闪烁',
+  left: '左转：码表光带左段、左把堵端面、尾灯和头盔灯左侧同步闪烁',
   right: '右转：右侧一起闪',
   brake: '刹车：码表测到减速，尾灯和头盔灯同时变亮',
-  radar: '后方来车快速接近：光边两肩一起红色快闪，两个把堵震动，尾灯加快闪烁提醒后车',
+  radar: '后方来车快速接近：光带左右两段一起红色快闪，两个把堵震动，尾灯加快闪烁提醒后车',
 };
 const IDLE = '示意动画 · 下一阶段';
 
-export function setupNext(host, buttons, [src, info], barInfo, screen) {
+export function setupNext(host, buttons, info, barInfo, screen) {
   const DH = 150, k = DH / info.h, DW = info.w * k, dx = 250 - DW / 2, dy = 20;   // device box in the drawing
-  const mm = DH / 138.7;   // the 3.5 inch shell is 138.7 mm tall
+  const mm = DH / info.mm;   // info.mm: the device's height in mm, padding included
   const by = 214, xL = 250 - 157 * mm, xR = 250 + 157 * mm, [[e0], [e1]] = barInfo.ends;   // 300 mm of bar + two 7 mm caps
   const BW = (xR - xL) / (e1 - e0), BH = BW * barInfo.h / barInfo.w, bx = xL - e0 * BW;   // the render's end faces land on xL and xR
-  const z = info.zones.map(([x, y]) => [dx + x * info.w * k, dy + y * info.h * k]);
   host.innerHTML = `
 <svg viewBox="0 0 640 290" role="img" aria-label="示意：码表、两个把堵、尾灯和头盔灯联动">
-  <defs><filter id="n-blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter></defs>
   <g class="n-links">
     <path d="M300 70 C 380 50, 430 80, 470 110"/><path d="M300 90 C 380 140, 420 190, 470 214"/>
     <path d="M210 120 C 160 140, 110 170, ${xL} ${by - 14}"/><path d="M290 120 C 340 140, 390 170, ${xR} ${by - 14}"/>
   </g>
   <rect class="n-stem" x="${250 - 9}" y="${dy + DH - 6}" width="18" height="${by - dy - DH}" rx="4"/>
   <g class="n-bars">${['off', 'l', 'r', 'lr'].map(n => `<image class="n-bar-${n}" href="${u(`gen/render/bar-${n}.webp`)}" x="${bx}" y="${by - BH / 2}" width="${BW}" height="${BH}"/>`).join('')}</g>
-  <image href="${src}" x="${dx}" y="${dy}" width="${DW}" height="${DH}"/>
+  <g class="n-dev">${['off', 'l', 'r', 'red'].map(n => `<image class="n-dev-${n}" href="${u(`gen/render/dev-${n}.webp`)}" x="${dx}" y="${dy}" width="${DW}" height="${DH}"/>`).join('')}</g>
   ${screen ? `<image href="${screen}" x="${dx + info.screen.x * DW}" y="${dy + info.screen.y * DH}" width="${info.screen.w * DW}" height="${info.screen.h * DH}" preserveAspectRatio="none"/>` : ''}
-  <g filter="url(#n-blur)">
-    <circle class="n-led n-el" cx="${z[0][0]}" cy="${z[0][1]}" r="10"/>
-    <circle class="n-led n-er" cx="${z[2][0]}" cy="${z[2][1]}" r="10"/>
-  </g>
   <text x="${xL}" y="${by + 34}" class="n-t">左把堵</text><text x="${xR}" y="${by + 34}" class="n-t">右把堵</text>
   <text x="250" y="${by + 34}" class="n-t">码表</text>
   <rect class="n-tail-body" x="470" y="92" width="96" height="34" rx="10"/>

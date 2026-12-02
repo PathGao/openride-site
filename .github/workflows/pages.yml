@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check the generated files are there
-        run: for f in manifest.json fw.js fw.wasm fw.data device-28.glb device-35.glb light-animations.json render/hero.webp render/renders.json; do test -s "site/gen/$f"; done
+        run: for f in gen/manifest.json gen/fw.js gen/fw.wasm gen/fw.data gen/light-animations.json gen/render/hero.webp gen/render/renders.json img/shell-v4.glb; do test -s "site/$f"; done
       - name: Version the files the page loads (a normal reload after a deploy gets the new ones)
         run: node scripts/stamp.mjs site "${GITHUB_SHA::8}"
       - uses: actions/configure-pages@v5
