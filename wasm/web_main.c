@@ -109,14 +109,18 @@ EMSCRIPTEN_KEEPALIVE int web_tick(int dt)
         vt += step;
         if (!booted && vt > 1500) { ui_boot_done(u, vt); booted = true; ui_refresh(u); }
         if (rp && booted && !paused) {
+            uint32_t was_s = ride_ms / 1000;
             ride_ms += (uint32_t)(step * speed);
             /* The synthetic replay has gaps in its heart rate and power. On the device a gap raises "心率带已断开"
              * and the like over the data; on the site those banners sat over the numbers in every picture. So
-             * before each step the UI is told the sensors are not paired: whatever the replay then sets starts from
-             * "not paired", which raises no banner, and the data and icons still show what the replay has. */
-            bool seen = false;
-            for (int k = 0; k < UI_SENS_N; k++) if (m.sens[k] != UI_SENS_UNPAIRED) { m.sens[k] = UI_SENS_UNPAIRED; seen = true; }
-            if (seen) ui_refresh(u);
+             * before the replay writes a new second the UI is told the sensors are not paired: whatever the replay
+             * then sets starts from "not paired", which raises no banner. Only on those steps: the replay writes
+             * once per ride second, and "not paired" left in between showed the heart rate as "--" (it flickered). */
+            if (ride_ms / 1000 != was_s) {
+                bool seen = false;
+                for (int k = 0; k < UI_SENS_N; k++) if (m.sens[k] != UI_SENS_UNPAIRED) { m.sens[k] = UI_SENS_UNPAIRED; seen = true; }
+                if (seen) ui_refresh(u);
+            }
             if (!sim_replay_run(rp, ride_ms / 1000.0, &m, &rec, u, vt)) ended = 1;
         }
         ui_tick(u, vt);
